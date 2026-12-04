@@ -72,6 +72,12 @@ class TestMDList(TestCase):
 
         self.assertEqual(expected_list, actual_list)
 
+    def test_version_numbers_are_list_items(self):
+        items = ["1.2", "1.3", ["2.0.1", "10. Already marked"]]
+        expected = "- 1.2\n- 1.3\n    - 2.0.1\n    10. Already marked\n"
+
+        self.assertEqual(MDList(items).get_md(), expected)
+
     def test_unordered_with_mixed_ordered_list(self):
         expected_list = self.basic_list + \
                         "- Item 4\n" \
