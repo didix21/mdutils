@@ -51,7 +51,7 @@ class MDListHelper:
             item.startswith("-")
             or item.startswith("*") and not item.startswith("**")
             or item.startswith("+")
-            or re.search(r"^(\d\.)", item)
+            or re.match(r"[0-9]{1,9}\.(?=[ \t]|$)", item)
         ):
             return True
         return False
