@@ -47,14 +47,9 @@ class MDListHelper:
 
     @classmethod
     def _is_there_marker_in_item(cls, item: str) -> bool:
-        if (
-            item.startswith("-")
-            or item.startswith("*") and not item.startswith("**")
-            or item.startswith("+")
-            or re.match(r"[0-9]{1,9}\.(?=[ \t]|$)", item)
-        ):
-            return True
-        return False
+        # A CommonMark list marker is a bullet (-, +, *) or 1-9 digits followed
+        # by "." or ")", and must be followed by a space, a tab or end of line.
+        return bool(re.match(r"(?:[-+*]|[0-9]{1,9}[.)])(?=[ \t]|$)", item))
 
     @classmethod
     def _add_hyphen(cls, item: str, marker: str):
