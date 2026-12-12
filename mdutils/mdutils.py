@@ -141,25 +141,18 @@ class MdUtils:
         )
         return str(Header(level, title, HeaderStyle[style.upper()], header_id))
 
-    def __add_new_item_table_of_content(self, level: int, item: Union[List[str], str]):
+    def __add_new_item_table_of_content(self, level: int, item: str):
         """Automatically add new atx headers to the table of contents.
+
+        Headers are stored as ``(level, title)`` tuples, so any level can be added first or skipped.
 
         :param level: add levels up to 6.
         :type level: int
-        :param item: items to add.
-        :type item: list or str
+        :param item: header title to add.
+        :type item: str
 
         """
-
-        curr = self._table_titles
-
-        for i in range(level - 1):
-            curr = curr[-1]
-
-        curr.append(item)
-
-        if level < 6:
-            curr.append([])
+        self._table_titles.append((level, item))
 
     def new_table_of_contents(
         self, table_title: str = "Table of contents", depth: int = 1, marker: str = ""

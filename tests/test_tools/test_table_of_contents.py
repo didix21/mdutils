@@ -67,3 +67,44 @@ class TestTableOfContents(TestCase):
         self.assertEqual(
             TableOfContents().create_table_of_contents(array_of_contents), expects
         )
+
+    def test_headers_with_levels_match_nested_format(self):
+        headers = [
+            (1, "Results Tests"),
+            (1, "Test Details"),
+            (2, "Test 1"),
+            (2, "Test 2"),
+        ]
+        nested = ["Results Tests", [], "Test Details", ["Test 1", [], "Test 2", []]]
+
+        for depth in (1, 2):
+            self.assertEqual(
+                TableOfContents().create_table_of_contents(nested, depth=depth),
+                TableOfContents().create_table_of_contents(headers, depth=depth),
+            )
+
+    def test_headers_without_level_1_are_top_level(self):
+        headers = [(2, "Intro"), (2, "Usage")]
+        expects = "\n* [Intro](#intro)\n* [Usage](#usage)\n"
+
+        self.assertEqual(TableOfContents().create_table_of_contents(headers), expects)
+
+    def test_skipped_level_nests_under_closest_parent(self):
+        headers = [(1, "A"), (3, "C"), (2, "B")]
+        expects = "\n* [A](#a)\n\t* [C](#c)\n\t* [B](#b)\n"
+
+        self.assertEqual(
+            TableOfContents().create_table_of_contents(headers, depth=3), expects
+        )
+
+    def test_depth_counts_from_shallowest_header(self):
+        headers = [(2, "Install"), (3, "Pip"), (4, "Wheel"), (2, "Usage")]
+
+        self.assertEqual(
+            "\n* [Install](#install)\n* [Usage](#usage)\n",
+            TableOfContents().create_table_of_contents(headers, depth=1),
+        )
+        self.assertEqual(
+            "\n* [Install](#install)\n\t* [Pip](#pip)\n* [Usage](#usage)\n",
+            TableOfContents().create_table_of_contents(headers, depth=2),
+        )
