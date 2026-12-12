@@ -78,6 +78,25 @@ class TestMDList(TestCase):
 
         self.assertEqual(MDList(items).get_md(), expected)
 
+    def test_signed_items_are_list_items(self):
+        items = ["-1", "+2", "*3", "**bold**", ["- marked", "+ marked", "* marked"]]
+        expected = "- -1\n- +2\n- *3\n- **bold**\n" \
+                   "    - marked\n    + marked\n    * marked\n"
+
+        self.assertEqual(MDList(items).get_md(), expected)
+
+    def test_signed_items_in_ordered_list(self):
+        items = ["-1", "+2", "*3", "1) already marked", "1.2"]
+        expected = "1. -1\n2. +2\n3. *3\n1) already marked\n5. 1.2\n"
+
+        self.assertEqual(MDList(items, marked_with="1").get_md(), expected)
+
+    def test_paren_ordered_marker_is_preserved(self):
+        items = ["1) first", "2)", "1)x"]
+        expected = "1) first\n2)\n- 1)x\n"
+
+        self.assertEqual(MDList(items).get_md(), expected)
+
     def test_unordered_with_mixed_ordered_list(self):
         expected_list = self.basic_list + \
                         "- Item 4\n" \
