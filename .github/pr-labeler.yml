@@ -1,3 +1,7 @@
-enhancement: ['feature/*', 'feat/*']
-bug: ['fix/*', 'bug/*', 'bugfix/*']
-maintenance: ['chore/*', 'maintenance/*']
+# Labels applied by actions/labeler based on the PR's head branch name.
+enhancement:
+  - head-branch: ['^feature/', '^feat/']
+bug:
+  - head-branch: ['^fix/', '^bug/', '^bugfix/']
+maintenance:
+  - head-branch: ['^chore/', '^maintenance/']
