@@ -1,16 +1,19 @@
 name: PR Labeler
 on:
   pull_request:
-    types: [opened]
+    types: [opened, reopened]
+
+permissions:
+  contents: read
 
 jobs:
   pr-labeler:
-    runs-on: ubuntu-20.04
+    permissions:
+      contents: read # read .github/pr-labeler.yml
+      pull-requests: write # add labels to the PR
+    runs-on: ubuntu-latest
     steps:
-      - uses: TimonVS/pr-labeler-action@v3
+      - uses: TimonVS/pr-labeler-action@v5
         with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
           configuration-path: .github/pr-labeler.yml # optional, .github/pr-labeler.yml is the default value
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-
