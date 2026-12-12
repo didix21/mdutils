@@ -24,7 +24,7 @@ from mdutils.fileutils.fileutils import MarkDownFile
 from mdutils.tools.Header import Header, HeaderStyle
 from mdutils.tools.Image import Image
 from mdutils.tools.Link import Inline, Reference
-from mdutils.tools.TextUtils import TextUtils
+from mdutils.tools.TextUtils import Align, TextUtils
 from mdutils.tools.MDList import MDList, MDCheckbox
 from textwrap import fill
 from typing import Union, Optional, List
@@ -273,7 +273,7 @@ class MdUtils:
         text: str = "",
         bold_italics_code: str = "",
         color: str = "black",
-        align: str = "",
+        align: Union[str, Align] = "",
         wrap_width: int = 0,
     ) -> str:
         """Add a new paragraph to Markdown file. The text is saved to the global variable file_data_text.
@@ -284,8 +284,11 @@ class MdUtils:
         :type bold_italics_code: str
         :param color: Can change text color. For example: ``'red'``, ``'green'``, ``'orange'``...
         :type color: str
-        :param align: Using this parameter you can align text.
-        :type align: str
+        :param align: ``Align.LEFT``, ``Align.CENTER`` or ``Align.RIGHT`` (or ``'left'``, ``'center'``, ``'right'``).
+                      Wraps the paragraph in ``<div align="...">`` so block content such as tables is still rendered.
+                      It aligns the content in HTML renderers only; where a table sits in a PDF is up to the converter
+                      (pandoc centers tables). Use :meth:`new_table`'s ``text_align`` to align table columns.
+        :type align: Union[str, Align]
         :param wrap_width: wraps text with designated width by number of characters. By default, long words are not
                            broken. Use width of 0 to disable wrapping.
         :type wrap_width: int
@@ -304,13 +307,11 @@ class MdUtils:
                 drop_whitespace=False,
             )
 
-        if bold_italics_code or color != "black" or align:
-            self.___update_file_data(
-                "\n\n"
-                + self.textUtils.text_format(text, bold_italics_code, color, align)
-            )
-        else:
-            self.___update_file_data("\n\n" + text)
+        if bold_italics_code or color != "black":
+            text = self.textUtils.text_format(text, bold_italics_code, color)
+        text = self.textUtils.align_block(text, align)
+
+        self.___update_file_data("\n\n" + text)
 
         return self.file_data_text
 
@@ -319,7 +320,7 @@ class MdUtils:
         text: str = "",
         bold_italics_code: str = "",
         color: str = "black",
-        align: str = "",
+        align: Union[str, Align] = "",
         wrap_width: int = 0,
     ) -> str:
         """Add a new line to Markdown file. The text is saved to the global variable file_data_text.
@@ -331,7 +332,7 @@ class MdUtils:
         :param color: Can change text color. For example: ``'red'``, ``'green'``, ``'orange'``...
         :type color: str
         :param align: Using this parameter you can align text. For example ``'right'``, ``'left'`` or ``'center'``.
-        :type align: str
+        :type align: Union[str, Align]
         :param wrap_width: wraps text with designated width by number of characters. By default, long words are not
                            broken. Use width of 0 to disable wrapping.
         :type wrap_width: int
@@ -364,7 +365,7 @@ class MdUtils:
         text: str = "",
         bold_italics_code: str = "",
         color: str = "black",
-        align: str = "",
+        align: Union[str, Align] = "",
         marker: str = "",
         wrap_width: int = 0,
     ) -> str:
@@ -377,7 +378,7 @@ class MdUtils:
         :param color: Can change text color. For example: ``'red'``, ``'green'``, ``'orange'``...
         :type color: str
         :param align: Using this parameter you can align text. For example ``'right'``, ``'left'`` or ``'center'``.
-        :type align: str
+        :type align: Union[str, Align]
         :param wrap_width: wraps text with designated width by number of characters. By default, long words are not
                            broken. Use width of 0 to disable wrapping.
         :type wrap_width: int
@@ -460,7 +461,7 @@ class MdUtils:
         link: str,
         text: Optional[str] = None,
         bold_italics_code: str = "",
-        align: str = "",
+        align: Union[str, Align] = "",
     ) -> str:
         """Creates a inline link in markdown format.
 
@@ -471,7 +472,7 @@ class MdUtils:
         :param bold_italics_code: Using ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``...
         :type bold_italics_code: str
         :param align: Using this parameter you can align text. For example ``'right'``, ``'left'`` or ``'center'``.
-        :type align: str
+        :type align: Union[str, Align]
         :return: returns the link in markdown format ``'[ + text + '](' + link + ')'``. If text is not defined returns \
         ``'<' + link + '>'``.
         :rtype: str
@@ -498,7 +499,7 @@ class MdUtils:
         text: str,
         reference_tag: Optional[str] = None,
         bold_italics_code: str = "",
-        align: str = "",
+        align: Union[str, Align] = "",
     ) -> str:
         """Creates a reference link in markdown format. All references will be stored at the end of the markdown file.
 
@@ -512,7 +513,7 @@ class MdUtils:
         :param bold_italics_code: Using ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``...
         :type bold_italics_code: str
         :param align: Using this parameter you can align text. For example ``'right'``, ``'left'`` or ``'center'``.
-        :type align: str
+        :type align: Union[str, Align]
         :return: returns the link in markdown format ``'[ + text + '][' + link + ]'``.
         :rtype: str
 

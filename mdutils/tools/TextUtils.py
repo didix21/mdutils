@@ -5,6 +5,31 @@
 # This file is part of mdutils. https://github.com/didix21/mdutils
 #
 # MIT License: (C) 2020 Dídac Coll
+from enum import Enum
+from typing import Optional, Union
+
+
+class Align(str, Enum):
+    """Text alignment. Plain strings such as ``'center'`` are accepted wherever an ``Align`` is."""
+
+    LEFT = "left"
+    CENTER = "center"
+    RIGHT = "right"
+
+    @classmethod
+    def from_value(cls, align: Union[str, "Align", None]) -> Optional["Align"]:
+        """Convert ``align`` to an ``Align``. Empty values return ``None``.
+
+        :raises ValueError: if ``align`` is not ``'left'``, ``'center'`` or ``'right'``.
+        """
+        if not align:
+            return None
+        try:
+            return cls(align)
+        except ValueError:
+            raise ValueError(
+                f"unexpected align value '{align}', options available: 'left', 'center' or 'right'."
+            ) from None
 
 
 class TextUtils:
@@ -51,6 +76,25 @@ class TextUtils:
         return "<center>" + text + "</center>"
 
     @staticmethod
+    def align_block(text: str, align: Union[str, Align]) -> str:
+        """Align a block of Markdown (paragraph, table, list...) with an HTML ``div``.
+
+        The blank lines inside the ``div`` let Markdown renderers keep parsing the content as Markdown.
+        Renderers that ignore raw HTML, such as pandoc's LaTeX/PDF output, ignore the alignment.
+
+        :param text: a block of Markdown text.
+        :type text: str
+        :param align: ``Align.LEFT``, ``Align.CENTER`` or ``Align.RIGHT`` (or ``'left'``, ``'center'``, ``'right'``).
+        :type align: Union[str, Align]
+        :return: a string like this example: ``'<div align="center">\\n\\ntext\\n\\n</div>'``
+        :rtype: str
+        """
+        align = Align.from_value(align)
+        if align is None:
+            return text
+        return f'<div align="{align.value}">\n\n{text}\n\n</div>'
+
+    @staticmethod
     def text_color(text: str, color: str = "black") -> str:
         """Change text color.
 
@@ -95,19 +139,20 @@ class TextUtils:
 
     @staticmethod
     def text_format(
-        text: str, bold_italics_code: str = "", color: str = "black", align: str = ""
+        text: str, bold_italics_code: str = "", color: str = "black", align: Union[str, Align] = ""
     ) -> str:
         """Text format helps to write multiple text format such as bold, italics and color.
 
         :param text: it is a string in which will be added the mew format
         :param bold_italics_code: using `'b'`: **bold**, `'i'`: _italics_ and `'c'`: `inline_code`.
         :param color: Can change text color. For example: 'red', 'green, 'orange'...
-        :param align: Using this parameter you can align text.
+        :param align: ``Align.CENTER`` wraps the text in ``<center>`` tags. ``'left'`` and ``'right'`` are accepted but
+                      have no inline effect; use :meth:`align_block` to align block content.
         :return: return a string with the new text format.
         :type text: str
         :type bold_italics_code: str
         :type color: str
-        :type align: str
+        :type align: Union[str, Align]
         :rtype: str
 
         :Example:
@@ -116,6 +161,7 @@ class TextUtils:
         >>> TextUtils.text_format(text='Some Text Here', bold_italics_code='bi', color='red', align='center')
         '***<center><font color="red">Some Text Here</font></center>***'
         """
+        align = Align.from_value(align)
         new_text_format = text
         if bold_italics_code:
             if (
@@ -133,7 +179,7 @@ class TextUtils:
         if color != "black":
             new_text_format = TextUtils.text_color(new_text_format, color)
 
-        if align == "center":
+        if align is Align.CENTER:
             new_text_format = TextUtils.center_text(new_text_format)
 
         if bold_italics_code:

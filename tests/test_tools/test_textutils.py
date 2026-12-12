@@ -7,7 +7,7 @@
 # MIT License: (C) 2018 Dídac Coll
 
 from unittest import TestCase
-from mdutils.tools.TextUtils import TextUtils
+from mdutils.tools.TextUtils import Align, TextUtils
 
 __author__ = "didix21"
 __project__ = "MdUtils"
@@ -79,3 +79,43 @@ class TestTextUtils(TestCase):
         self.assertEqual(
             expects, TextUtils.add_tooltip(link="https://link.com", tip="tooltip")
         )
+
+    def test_align_block(self):
+        for align in ("left", "center", "right"):
+            with self.subTest(align=align):
+                expects = f'<div align="{align}">\n\nSome text\n\n</div>'
+                self.assertEqual(expects, TextUtils.align_block("Some text", align))
+
+    def test_align_block_without_align(self):
+        self.assertEqual("Some text", TextUtils.align_block("Some text", ""))
+
+    def test_align_block_invalid_align(self):
+        with self.assertRaises(ValueError):
+            TextUtils.align_block("Some text", "middle")
+
+    def test_text_format_invalid_align(self):
+        with self.assertRaises(ValueError):
+            TextUtils.text_format("Some text", align="Center")
+
+    def test_text_format_left_right_align_unchanged(self):
+        for align in ("left", "right"):
+            with self.subTest(align=align):
+                self.assertEqual("Some text", TextUtils.text_format("Some text", align=align))
+
+    def test_align_block_with_enum(self):
+        for align in Align:
+            with self.subTest(align=align):
+                expects = f'<div align="{align.value}">\n\nSome text\n\n</div>'
+                self.assertEqual(expects, TextUtils.align_block("Some text", align))
+
+    def test_text_format_center_with_enum(self):
+        self.assertEqual(
+            TextUtils.text_format("Some text", align="center"),
+            TextUtils.text_format("Some text", align=Align.CENTER),
+        )
+
+    def test_align_from_value(self):
+        self.assertIs(Align.from_value("right"), Align.RIGHT)
+        self.assertIs(Align.from_value(Align.LEFT), Align.LEFT)
+        self.assertIsNone(Align.from_value(""))
+        self.assertEqual(Align.CENTER, "center")

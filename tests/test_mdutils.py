@@ -8,6 +8,7 @@
 
 from unittest import TestCase
 from mdutils.mdutils import MdUtils
+from mdutils.tools.TextUtils import Align
 from mdutils.fileutils import MarkDownFile
 
 from pathlib import Path
@@ -229,6 +230,36 @@ class TestMdUtils(TestCase):
             "\n\nThis is a new paragraph created using new_paragraph method."
         )
         self.assertEqual(created_value, expected_value)
+
+    def test_new_paragraph_align_table(self):
+        table = "| col1 | col2 |\n|---|---|\n| 1 | 3 |"
+        for align in ("left", "center", "right"):
+            with self.subTest(align=align):
+                md_file = MdUtils(file_name="Test_file", title="")
+                created_value = md_file.new_paragraph(table, align=align)
+                expected_value = f'\n\n<div align="{align}">\n\n{table}\n\n</div>'
+                self.assertEqual(created_value, expected_value)
+
+    def test_new_paragraph_align_with_format(self):
+        md_file = MdUtils(file_name="Test_file", title="")
+        created_value = md_file.new_paragraph(
+            "Some text", bold_italics_code="b", color="red", align="right"
+        )
+        expected_value = (
+            '\n\n<div align="right">\n\n**<font color="red">Some text</font>**\n\n</div>'
+        )
+        self.assertEqual(created_value, expected_value)
+
+    def test_new_paragraph_align_with_enum(self):
+        md_file = MdUtils(file_name="Test_file", title="")
+        created_value = md_file.new_paragraph("Some text", align=Align.LEFT)
+        self.assertEqual(created_value, '\n\n<div align="left">\n\nSome text\n\n</div>')
+
+    def test_new_paragraph_invalid_align(self):
+        md_file = MdUtils(file_name="Test_file", title="")
+        with self.assertRaises(ValueError):
+            md_file.new_paragraph("Some text", align="middle")
+        self.assertEqual(md_file.file_data_text, "")
 
     def test_new_line(self):
         md_file = MdUtils(file_name="Test_file", title="")
