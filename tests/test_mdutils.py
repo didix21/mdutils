@@ -19,8 +19,7 @@ import re
 class TestMdUtils(TestCase):
     def setUp(self) -> None:
         self.expected_list = (
-            "\n\n\n"
-            "\n- Item 1\n"
+            "- Item 1\n"
             "- Item 2\n"
             "- Item 3\n"
             "- Item 4\n"
@@ -47,8 +46,7 @@ class TestMdUtils(TestCase):
             "Item 5",
         ]
         self.expected_bold_list = (
-            "\n\n\n"
-            "\n- **Item 1**\n"
+            "- **Item 1**\n"
             "- **Item 2**\n"
             "- **Item 3**\n"
             "- **Item 4**\n"
@@ -79,6 +77,28 @@ class TestMdUtils(TestCase):
         md_file = Path("Test_file.md")
         if md_file.is_file():
             os.remove("Test_file.md")
+
+    def test_get_md_text_without_title_has_no_leading_blank_lines(self):
+        md_file = MdUtils(file_name="Test_file")
+        md_file.new_header(level=1, title="Example Header")
+
+        self.assertEqual("# Example Header\n", md_file.get_md_text())
+
+    def test_get_md_text_with_title_has_no_leading_blank_lines(self):
+        md_file = MdUtils(file_name="Test_file", title="Doc")
+        md_file.new_paragraph("Hello")
+
+        self.assertEqual("Doc\n===\n\nHello\n", md_file.get_md_text())
+
+    def test_get_md_text_of_empty_document_is_empty(self):
+        self.assertEqual("", MdUtils(file_name="Test_file").get_md_text())
+
+    def test_create_md_file_matches_get_md_text(self):
+        md_file = MdUtils(file_name="Test_file")
+        md_file.new_paragraph("Hello")
+        md_file.create_md_file()
+
+        self.assertEqual(md_file.get_md_text(), MarkDownFile.read_file("Test_file.md"))
 
     def test_create_md_file(self):
         md_file = MdUtils("Test_file")
@@ -115,7 +135,7 @@ class TestMdUtils(TestCase):
         self.assertEqual(string_headers, string_headers_expected)
         md_file.create_md_file()
         file_result = md_file.read_md_file(file_name)
-        self.assertEqual(file_result, "\n\n\n" + string_headers_expected)
+        self.assertEqual(file_result, string_headers_expected.lstrip("\n"))
 
     def test_new_table_of_contents(self):
         # Create headers level 1 and 2.
@@ -158,9 +178,11 @@ class TestMdUtils(TestCase):
         md_file.create_md_file()
         data_file_result = MdUtils("").read_md_file("Test_file")
         data_file_expected = (
-            MdUtils("").new_header(1, "Testing table of contents", "setext")
-            + md_file.table_of_contents
-            + md_file.file_data_text
+            "Testing table of contents\n=========================\n\n"
+            + md_file.table_of_contents.strip("\n")
+            + "\n\n"
+            + md_file.file_data_text.strip("\n")
+            + "\n"
         )
         self.assertEqual(data_file_result, data_file_expected)
         os.remove("Test_file.md")
@@ -214,9 +236,11 @@ class TestMdUtils(TestCase):
         md_file.create_md_file()
         data_file_result = MdUtils("").read_md_file("Test_file")
         data_file_expected = (
-            MdUtils("").new_header(1, "Testing table of contents", "setext")
-            + md_file.table_of_contents
-            + md_file.file_data_text
+            "Testing table of contents\n=========================\n\n"
+            + md_file.table_of_contents.strip("\n")
+            + "\n\n"
+            + md_file.file_data_text.strip("\n")
+            + "\n"
         )
         self.assertEqual(data_file_result, data_file_expected)
         os.remove("Test_file.md")
@@ -470,11 +494,11 @@ class TestMdUtils(TestCase):
         link = "https://github.com/didix21/mdutils"
 
         expected_value = (
-            "\n\n\n[mdutils library0][mdutils library0]\n"
+            "[mdutils library0][mdutils library0]\n"
             "[mdutils library1][mdutils library1]\n"
             "[mdutils library2][mdutils library2]\n"
             "[mdutils library3][mdutils library3]\n"
-            "\n\n\n"
+            "\n"
             "[mdutils library0]: https://github.com/didix21/mdutils0\n"
             "[mdutils library1]: https://github.com/didix21/mdutils1\n"
             "[mdutils library2]: https://github.com/didix21/mdutils2\n"
@@ -523,10 +547,9 @@ class TestMdUtils(TestCase):
         image_2 = md_file.new_reference_image(text="image_2", path="../image_2.png")
 
         expected_created_data = (
-            "\n\n\n"
-            "\n{}".format(expected_image_1)
+            "{}".format(expected_image_1)
             + "\n{}".format(expected_image_2)
-            + "\n\n\n"
+            + "\n\n"
             "[image_2]: ../image_2.png\n"
             "[reference]: ../image.png\n"
         )

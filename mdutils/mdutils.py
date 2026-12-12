@@ -69,24 +69,26 @@ class MdUtils:
         """It creates a new Markdown file.
         :return: return an instance of a MarkDownFile."""
         md_file = MarkDownFile(self.file_name)
-        md_file.rewrite_all_file(
-            data=self.title
-            + self.table_of_contents
-            + self.file_data_text
-            + self.reference.get_references_as_markdown()
-        )
+        md_file.rewrite_all_file(data=self.get_md_text())
         return md_file
 
     def get_md_text(self) -> str:
         """Instead of writing the markdown text into a file it returns it as a string.
 
+        The title, table of contents, body and references are separated by a single blank line. The text never
+        starts with blank lines and ends with exactly one newline, or is empty if nothing was added.
+
         :return: return a string with the markdown text."""
-        return (
-            self.title
-            + self.table_of_contents
-            + self.file_data_text
-            + self.reference.get_references_as_markdown()
+        sections = (
+            self.title,
+            self.table_of_contents,
+            self.file_data_text,
+            self.reference.get_references_as_markdown(),
         )
+        text = "\n\n".join(
+            section.strip("\n") for section in sections if section.strip("\n")
+        )
+        return text + "\n" if text else ""
 
     def read_md_file(self, file_name: str) -> str:
         """Reads a Markdown file and save it to global class `file_data_text`.
