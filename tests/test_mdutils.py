@@ -100,6 +100,27 @@ class TestMdUtils(TestCase):
 
         self.assertEqual(md_file.get_md_text(), MarkDownFile.read_file("Test_file.md"))
 
+    def test_new_header_level_2_without_level_1(self):
+        md_file = MdUtils(file_name="Test_file", title="Markdown File Example")
+        md_file.new_header(level=2, title="Atx Header 2")
+        md_file.new_table_of_contents()
+
+        self.assertEqual(
+            "\nTable of contents\n=================\n\n* [Atx Header 2](#atx-header-2)\n",
+            md_file.table_of_contents,
+        )
+
+    def test_new_header_skipping_levels(self):
+        md_file = MdUtils(file_name="Test_file")
+        md_file.new_header(level=1, title="A")
+        md_file.new_header(level=3, title="C")
+        md_file.new_table_of_contents(depth=3)
+
+        self.assertEqual(
+            "\nTable of contents\n=================\n\n* [A](#a)\n\t* [C](#c)\n",
+            md_file.table_of_contents,
+        )
+
     def test_create_md_file(self):
         md_file = MdUtils("Test_file")
         md_file.create_md_file()
