@@ -349,6 +349,26 @@ class TestMdUtils(TestCase):
         expected_value = "[mdutils library](https://github.com/didix21/mdutils)"
         self.assertEqual(expected_value, created_value)
 
+    def test_new_inline_link_static(self):
+        created_value = MdUtils.new_inline_link(
+            link="https://github.com/didix21/mdutils", text="mdutils", bold_italics_code="b"
+        )
+        self.assertEqual("[**mdutils**](https://github.com/didix21/mdutils)", created_value)
+
+    def test_new_list_returns_markdown(self):
+        md_file = MdUtils(file_name="Test_file", title="")
+        md_file.new_paragraph("Intro")
+        created_value = md_file.new_list(["a", "b"])
+        self.assertEqual("\n- a\n- b\n", created_value)
+        self.assertTrue(md_file.file_data_text.endswith(created_value))
+
+    def test_new_checkbox_list_returns_markdown(self):
+        md_file = MdUtils(file_name="Test_file", title="")
+        md_file.new_paragraph("Intro")
+        created_value = md_file.new_checkbox_list(["a"], checked=True)
+        self.assertEqual("\n- [x] a\n", created_value)
+        self.assertTrue(md_file.file_data_text.endswith(created_value))
+
     def test_new_inline_link_text_empty(self):
         link = "https://github.com/didix21/mdutils"
         md_file = MdUtils(file_name="Test_file", title="")

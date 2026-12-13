@@ -124,6 +124,8 @@ class MdUtils:
         :type add_table_of_contents: str
         :param header_id: ID of the header for extended Markdown syntax
         :type header_id: str
+        :return: the header in markdown format. Not necessary to take it, if only has to be written to the file.
+        :rtype: str
 
         :Example:
         >>> from mdutils import MdUtils
@@ -458,8 +460,8 @@ class MdUtils:
     def ___update_file_data(self, file_data):
         self.file_data_text += file_data
 
+    @staticmethod
     def new_inline_link(
-        self,
         link: str,
         text: Optional[str] = None,
         bold_italics_code: str = "",
@@ -489,7 +491,7 @@ class MdUtils:
             n_text = text
 
         if bold_italics_code or align:
-            n_text = self.textUtils.text_format(
+            n_text = TextUtils.text_format(
                 text=n_text, bold_italics_code=bold_italics_code, align=align
             )
 
@@ -597,7 +599,7 @@ class MdUtils:
             text=text, path=path, reference_tag=reference_tag
         )
 
-    def new_list(self, items: List[str], marked_with: str = "-"):
+    def new_list(self, items: List[str], marked_with: str = "-") -> str:
         """Add unordered or ordered list in MarkDown file.
 
         :param items: Array of items for generating the list.
@@ -605,23 +607,28 @@ class MdUtils:
         :param marked_with: By default has the value of ``'-'``, can be ``'+'``, ``'*'``. If you want to generate
          an ordered list then set to ``'1'``.
         :type marked_with: str
-        :return:
+        :return: the list in markdown format, ``'\\n' + list``. Not necessary to take it, if only has to be \
+        written to the file.
+        :rtype: str
         """
-        mdlist = MDList(items, marked_with)
-        self.___update_file_data("\n" + mdlist.get_md())
+        md_list = "\n" + MDList(items, marked_with).get_md()
+        self.___update_file_data(md_list)
+        return md_list
 
-    def new_checkbox_list(self, items: List[str], checked: bool = False):
+    def new_checkbox_list(self, items: List[str], checked: bool = False) -> str:
         """Add checkbox list in MarkDown file.
 
         :param items: Array of items for generating the checkbox list.
         :type items: [str]
         :param checked: if you set this to ``True``. All checkbox will be checked. By default is ``False``.
         :type checked: bool
-        :return:
+        :return: the checkbox list in markdown format, ``'\\n' + list``. Not necessary to take it, if only has \
+        to be written to the file.
+        :rtype: str
         """
-
-        mdcheckbox = MDCheckbox(items=items, checked=checked)
-        self.___update_file_data("\n" + mdcheckbox.get_md())
+        md_checkbox_list = "\n" + MDCheckbox(items=items, checked=checked).get_md()
+        self.___update_file_data(md_checkbox_list)
+        return md_checkbox_list
 
 
 if __name__ == "__main__":
