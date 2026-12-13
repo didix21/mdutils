@@ -5,8 +5,13 @@
 # This file is part of mdutils. https://github.com/didix21/mdutils
 #
 # MIT License: (C) 2020 Dídac Coll
+import re
 from enum import Enum
 from typing import Optional, Union
+
+
+def _longest_backtick_run(text: str) -> int:
+    return max((len(run) for run in re.findall(r"`+", text)), default=0)
 
 
 class Align(str, Enum):
@@ -63,7 +68,12 @@ class TextUtils:
         :type text: str
         :return: a string like this example: ``'``text``'``
         :rtype: str"""
-        return "``" + text + "``"
+        # CommonMark closes a code span at the first backtick run as long as the opening one, so the
+        # delimiter must be longer than any run in the text. A leading or trailing backtick needs a space.
+        fence = "`" * max(2, _longest_backtick_run(text) + 1)
+        if text.startswith("`") or text.endswith("`"):
+            text = " " + text + " "
+        return fence + text + fence
 
     @staticmethod
     def center_text(text: str) -> str:
@@ -132,10 +142,10 @@ class TextUtils:
         :return: markdown style.
         :rtype: str
         """
-        if language == "":
-            return "```\n" + code + "\n```"
-        else:
-            return "```" + language + "\n" + code + "\n```"
+        # The closing fence must be at least as long as the opening one, so a fence longer than any
+        # backtick run in the code keeps a "```" line inside the code from ending the block early.
+        fence = "`" * max(3, _longest_backtick_run(code) + 1)
+        return fence + language + "\n" + code + "\n" + fence
 
     @staticmethod
     def text_format(

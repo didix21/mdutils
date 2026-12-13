@@ -26,6 +26,12 @@ class TestTextUtils(TestCase):
         expects = "``Inline Code Example``"
         self.assertEqual(expects, TextUtils.inline_code("Inline Code Example"))
 
+    def test_inline_code_with_backticks(self):
+        # the delimiter is longer than any backtick run inside the text
+        self.assertEqual("```a``b```", TextUtils.inline_code("a``b"))
+        # a leading or trailing backtick is separated from the delimiter by a space
+        self.assertEqual("`` `x ``", TextUtils.inline_code("`x"))
+
     def test_center_text(self):
         expects = "<center>Text Center Alignment Example</center>"
         self.assertEqual(
@@ -56,6 +62,11 @@ class TestTextUtils(TestCase):
         language = "python"
         expects = "```" + language + "\n" + code + "\n```"
         self.assertEqual(expects, TextUtils.insert_code(code, language))
+
+    def test_insert_code_containing_a_fence(self):
+        code = "Example:\n```\nprint(1)\n```"
+        expects = "````md\n" + code + "\n````"
+        self.assertEqual(expects, TextUtils.insert_code(code, "md"))
 
     def test_text_format(self):
         color = "red"
