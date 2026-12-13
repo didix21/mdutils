@@ -1,5 +1,45 @@
 # Changelog
 
+## [v1.9.0](https://github.com/didix21/mdutils/tree/v1.9.0) (2026-12-13)
+
+[Full Changelog](https://github.com/didix21/mdutils/compare/v1.8.1...v1.9.0)
+
+**Implemented enhancements:**
+
+- Add py.typed to source folder [\#115](https://github.com/didix21/mdutils/issues/115)
+- feat\(typing\): ship py.typed marker so type checkers use inline annotations [\#133](https://github.com/didix21/mdutils/pull/133) ([didix21](https://github.com/didix21))
+
+**Fixed bugs:**
+
+- fix\(text\): new\_paragraph align ignores left/right and breaks tables [\#128](https://github.com/didix21/mdutils/issues/128)
+- fix\(lists\): items starting with -, + or \* are treated as already marked [\#120](https://github.com/didix21/mdutils/issues/120)
+- Only center alignment of markdown table [\#104](https://github.com/didix21/mdutils/issues/104)
+- Can't make list of numbers [\#96](https://github.com/didix21/mdutils/issues/96)
+- blank lines at the beginning of a file [\#95](https://github.com/didix21/mdutils/issues/95)
+- Cannot create a file with a single header at level 2 \(without having a level 1\) [\#69](https://github.com/didix21/mdutils/issues/69)
+- fix\(mdutils\): consistent return values for list methods and static new\_inline\_link \(\#67\) [\#137](https://github.com/didix21/mdutils/pull/137) ([didix21](https://github.com/didix21))
+- fix\(toc\): support headers that skip levels in the table of contents [\#132](https://github.com/didix21/mdutils/pull/132) ([didix21](https://github.com/didix21))
+- fix\(mdutils\): strip leading blank lines from generated markdown [\#131](https://github.com/didix21/mdutils/pull/131) ([didix21](https://github.com/didix21))
+- fix\(text\): align new\_paragraph content with a block-level div [\#129](https://github.com/didix21/mdutils/pull/129) ([didix21](https://github.com/didix21))
+- fix\(lists\): require whitespace after list markers [\#121](https://github.com/didix21/mdutils/pull/121) ([didix21](https://github.com/didix21))
+- Preserve list markers on version strings \(\#96\) [\#119](https://github.com/didix21/mdutils/pull/119) ([felix-windsor](https://github.com/felix-windsor))
+
+**Closed issues:**
+
+- ci\(labeler\): use default labeler.yml config path [\#135](https://github.com/didix21/mdutils/issues/135)
+- ci: move workflow actions off Node.js 20 [\#126](https://github.com/didix21/mdutils/issues/126)
+- docs\(contributing\): document branch naming and Conventional Commits [\#124](https://github.com/didix21/mdutils/issues/124)
+- ci: PR Labeler stuck in queue because ubuntu-20.04 runner was retired [\#122](https://github.com/didix21/mdutils/issues/122)
+- Add flake8 check on github actions [\#87](https://github.com/didix21/mdutils/issues/87)
+
+**Merged pull requests:**
+
+- ci\(labeler\): rename config to default labeler.yml [\#136](https://github.com/didix21/mdutils/pull/136) ([didix21](https://github.com/didix21))
+- ci\(lint\): add flake8 check to GitHub Actions [\#134](https://github.com/didix21/mdutils/pull/134) ([didix21](https://github.com/didix21))
+- ci: move PR labeler and release drafter to Node 24 actions [\#127](https://github.com/didix21/mdutils/pull/127) ([didix21](https://github.com/didix21))
+- docs\(contributing\): document branch naming and Conventional Commits [\#125](https://github.com/didix21/mdutils/pull/125) ([didix21](https://github.com/didix21))
+- ci: run PR labeler on ubuntu-latest with action v5 [\#123](https://github.com/didix21/mdutils/pull/123) ([didix21](https://github.com/didix21))
+
 ## [v1.8.1](https://github.com/didix21/mdutils/tree/v1.8.1) (2025-10-18)
 
 [Full Changelog](https://github.com/didix21/mdutils/compare/v1.8.0...v1.8.1)
