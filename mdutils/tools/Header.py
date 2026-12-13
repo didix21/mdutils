@@ -88,7 +88,7 @@ class Header:
         Examples:
 
         1. Using the default generated link based on the text:
-        
+
         >>> header_link = Header.header_anchor("Section 1")
         >>> print(header_link)
         [Section 1](#section-1)
@@ -136,13 +136,16 @@ class Header:
         :return:
         """
         warnings.warn(
-            "This method is deprecated. Use the Header class instead, `str(Header())`, this method will be removed on 3.0.0 version",
+            "This method is deprecated. Use the Header class instead, `str(Header())`, "
+            "this method will be removed on 3.0.0 version",
             DeprecationWarning,
             stacklevel=2,
         )
         return str(Header(level, title, HeaderStyle[style.upper()], header_id))
 
-    def _new(self, level: int, title: str, style: HeaderStyle = HeaderStyle.ATX, header_id: Optional[str] = None) -> str:
+    def _new(
+        self, level: int, title: str, style: HeaderStyle = HeaderStyle.ATX, header_id: Optional[str] = None
+    ) -> str:
         if style == HeaderStyle.ATX:
             return Header.atx(AtxHeaderLevel(level), title, header_id)
         elif style == HeaderStyle.SETEXT:

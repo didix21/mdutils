@@ -2,5 +2,9 @@
 max-line-length = 120
 exclude =
     .git,
-	build,
-	dist
+    .venv,
+    build,
+    dist
+per-file-ignores =
+    # package __init__ modules re-export the public API
+    __init__.py: F401

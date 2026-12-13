@@ -227,10 +227,17 @@ class MdUtils:
         :Example:
         >>> from mdutils import MdUtils
         >>> md = MdUtils(file_name='Example')
-        >>> text_list = ['List of Items', 'Description', 'Result', 'Item 1', 'Description of item 1', '10', 'Item 2', 'Description of item 2', '0']
+        >>> text_list = ['List of Items', 'Description', 'Result',
+        ...              'Item 1', 'Description of item 1', '10',
+        ...              'Item 2', 'Description of item 2', '0']
         >>> table = md.new_table(columns=3, rows=3, text=text_list, text_align='center')
-        >>> print(repr(table))
-        '\\n|List of Items|Description|Result|\\n| :---: | :---: | :---: |\\n|Item 1|Description of item 1|10|\\n|Item 2|Description of item 2|0|\\n'
+        >>> print(table)
+        <BLANKLINE>
+        |List of Items|Description|Result|
+        | :---: | :---: | :---: |
+        |Item 1|Description of item 1|10|
+        |Item 2|Description of item 2|0|
+        <BLANKLINE>
 
 
             .. csv-table:: **Table result on Markdown**
@@ -249,7 +256,7 @@ class MdUtils:
             self.___update_file_data(text_table)
 
         return text_table
-    
+
     def new_table_array(self, data: List[List[str]], text_align: Optional[Union[str, list]] = None, marker: str = ""):
         """
         Create a table from a list of lists.
@@ -526,7 +533,8 @@ class MdUtils:
         >>> md.new_link(link)
         >>> print(repr(link))
         '[mdutils]'
-        >>> link = md.new_line(md.new_reference_link(link='https://github.com/didix21/mdutils', text='mdutils', reference_tag='md', bold_italics_code='b'))
+        >>> link = md.new_line(md.new_reference_link(link='https://github.com/didix21/mdutils', text='mdutils',
+        ...                                          reference_tag='md', bold_italics_code='b'))
         >>> md.new_link(link)
         >>> print(repr(link))
         '[**mdutils**][md]'

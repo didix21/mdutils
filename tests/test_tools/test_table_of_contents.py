@@ -53,8 +53,8 @@ class TestTableOfContents(TestCase):
         )
 
     def test_table_of_contents_with_back_slash(self):
-        array_of_contents = ["My\header 1"]
-        expects = "\n* [My\header 1](#myheader-1)\n"
+        array_of_contents = [r"My\header 1"]
+        expects = "\n* [My\\header 1](#myheader-1)\n"
 
         self.assertEqual(
             TableOfContents().create_table_of_contents(array_of_contents), expects

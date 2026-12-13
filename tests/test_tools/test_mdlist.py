@@ -16,15 +16,16 @@ class TestMDList(TestCase):
         self.basic_list = "- Item 1\n" \
                           "- Item 2\n" \
                           "- Item 3\n"
-        self.complex_list = self.basic_list + \
-                            "- Item 4\n" \
-                            "    - Item 4.1\n" \
-                            "    - Item 4.2\n" \
-                            "        - Item 4.2.1\n" \
-                            "        - Item 4.2.2\n" \
-                            "    - Item 4.3\n" \
-                            "        - Item 4.3.1\n" \
-                            "- Item 5\n"
+        self.complex_list = self.basic_list + (
+            "- Item 4\n"
+            "    - Item 4.1\n"
+            "    - Item 4.2\n"
+            "        - Item 4.2.1\n"
+            "        - Item 4.2.2\n"
+            "    - Item 4.3\n"
+            "        - Item 4.3.1\n"
+            "- Item 5\n"
+        )
         self.basic_items = ["Item 1", "Item 2", "Item 3"]
         self.complex_items = self.basic_items + ["Item 4",
                                                  ["Item 4.1", "Item 4.2",
