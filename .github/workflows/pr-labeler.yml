@@ -9,10 +9,8 @@ permissions:
 jobs:
   pr-labeler:
     permissions:
-      contents: read # read .github/pr-labeler.yml
+      contents: read # read .github/labeler.yml
       pull-requests: write # add labels to the PR
     runs-on: ubuntu-latest
     steps:
       - uses: actions/labeler@v7
-        with:
-          configuration-path: .github/pr-labeler.yml
