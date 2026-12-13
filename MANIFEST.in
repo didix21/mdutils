@@ -3,3 +3,6 @@ include ./doc/source/README.rst
 
 # Include the license file
 include LICENSE.txt
+
+# PEP 561 marker so type checkers use the inline annotations
+include mdutils/py.typed

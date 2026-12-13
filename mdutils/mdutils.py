@@ -27,7 +27,7 @@ from mdutils.tools.Link import Inline, Reference
 from mdutils.tools.TextUtils import Align, TextUtils
 from mdutils.tools.MDList import MDList, MDCheckbox
 from textwrap import fill
-from typing import Union, Optional, List
+from typing import Union, Optional, List, Tuple
 
 
 class MdUtils:
@@ -61,7 +61,7 @@ class MdUtils:
         self.title = str(Header(level=1, title=title, style=HeaderStyle[title_header_style.upper()]))
         self.table_of_contents = ""
         self.file_data_text = ""
-        self._table_titles = []
+        self._table_titles: List[Tuple[int, str]] = []
         self.reference = Reference()
         self.image = Image(reference=self.reference)
 

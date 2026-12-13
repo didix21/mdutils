@@ -89,10 +89,10 @@ class TextUtils:
         :return: a string like this example: ``'<div align="center">\\n\\ntext\\n\\n</div>'``
         :rtype: str
         """
-        align = Align.from_value(align)
-        if align is None:
+        resolved_align = Align.from_value(align)
+        if resolved_align is None:
             return text
-        return f'<div align="{align.value}">\n\n{text}\n\n</div>'
+        return f'<div align="{resolved_align.value}">\n\n{text}\n\n</div>'
 
     @staticmethod
     def text_color(text: str, color: str = "black") -> str:
@@ -161,7 +161,7 @@ class TextUtils:
         >>> TextUtils.text_format(text='Some Text Here', bold_italics_code='bi', color='red', align='center')
         '***<center><font color="red">Some Text Here</font></center>***'
         """
-        align = Align.from_value(align)
+        resolved_align = Align.from_value(align)
         new_text_format = text
         if bold_italics_code:
             if (
@@ -179,7 +179,7 @@ class TextUtils:
         if color != "black":
             new_text_format = TextUtils.text_color(new_text_format, color)
 
-        if align is Align.CENTER:
+        if resolved_align is Align.CENTER:
             new_text_format = TextUtils.center_text(new_text_format)
 
         if bold_italics_code:
