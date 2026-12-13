@@ -27,7 +27,7 @@ class TestMarkdownFile(TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             file = MarkDownFile('Test_file.md', tmp)
             self.assertEqual(file.file_name, f'{tmp}/Test_file.md')
-    
+
     def test_create_file_case_3(self):
         with tempfile.TemporaryDirectory() as tmp:
             file = MarkDownFile(f'{tmp}/Test_file.md')

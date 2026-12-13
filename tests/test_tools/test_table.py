@@ -227,7 +227,7 @@ class TestTable(TestCase):
             "|Row 1 Col 1|Row 1 Col 2|Row 1 Col 3|\n"
             "|Row 2 Col 1|Row 2 Col 2|Row 2 Col 3|\n"
         )
-        
+
         result = table.create_table_array(data=data)
         self.assertEqual(result, expected_result)
 
@@ -242,7 +242,7 @@ class TestTable(TestCase):
             "\n|Header 1|Header 2|\n| :---: | :---: |\n"
             "|Data 1|Data 2|\n"
         )
-        
+
         result = table.create_table_array(data=data, text_align="center")
         self.assertEqual(result, expected_result)
 
@@ -257,7 +257,7 @@ class TestTable(TestCase):
             "\n|Header 1|Header 2|\n| :--- | :--- |\n"
             "|Data 1|Data 2|\n"
         )
-        
+
         result = table.create_table_array(data=data, text_align="left")
         self.assertEqual(result, expected_result)
 
@@ -272,7 +272,7 @@ class TestTable(TestCase):
             "\n|Header 1|Header 2|\n| ---: | ---: |\n"
             "|Data 1|Data 2|\n"
         )
-        
+
         result = table.create_table_array(data=data, text_align="right")
         self.assertEqual(result, expected_result)
 
@@ -288,7 +288,7 @@ class TestTable(TestCase):
             "\n|Left|Center|Right|\n| :--- | :---: | ---: |\n"
             "|L1|C1|R1|\n|L2|C2|R2|\n"
         )
-        
+
         result = table.create_table_array(data=data, text_align=["left", "center", "right"])
         self.assertEqual(result, expected_result)
 
@@ -305,7 +305,7 @@ class TestTable(TestCase):
             "|Row 1 Col 1|Row 1 Col 2||\n"
             "|Row 2 Col 1|||\n"
         )
-        
+
         result = table.create_table_array(data=data)
         self.assertEqual(result, expected_result)
 
@@ -324,7 +324,7 @@ class TestTable(TestCase):
             "|Bob|30|87.2|False|\n"
             "|Charlie|None|92.0|True|\n"
         )
-        
+
         result = table.create_table_array(data=data)
         self.assertEqual(result, expected_result)
 
@@ -333,7 +333,7 @@ class TestTable(TestCase):
         table = Table()
         data = []
         expected_result = ""
-        
+
         result = table.create_table_array(data=data)
         self.assertEqual(result, expected_result)
 
@@ -344,7 +344,7 @@ class TestTable(TestCase):
         expected_result = (
             "\n|Single|Row|Data|\n| --- | --- | --- |\n"
         )
-        
+
         result = table.create_table_array(data=data)
         self.assertEqual(result, expected_result)
 
@@ -356,7 +356,7 @@ class TestTable(TestCase):
             "\n|Header|\n| --- |\n"
             "|Row 1|\n|Row 2|\n"
         )
-        
+
         result = table.create_table_array(data=data)
         self.assertEqual(result, expected_result)
 
@@ -371,7 +371,7 @@ class TestTable(TestCase):
             "\n|Header\\|With\\|Pipes|Normal Header|\n| --- | --- |\n"
             "|Data\\|With\\|Pipes|Normal Data|\n"
         )
-        
+
         result = table.create_table_array(data=data)
         self.assertEqual(result, expected_result)
 
@@ -388,7 +388,7 @@ class TestTable(TestCase):
             "|||\n"
             "|Row 2 Col 1|Row 2 Col 2|\n"
         )
-        
+
         result = table.create_table_array(data=data)
         self.assertEqual(result, expected_result)
 
@@ -403,6 +403,6 @@ class TestTable(TestCase):
             "\n|Col 1|Col 2|Col 3|\n| :--- | :---: | --- |\n"
             "|Data 1|Data 2|Data 3|\n"
         )
-        
+
         result = table.create_table_array(data=data, text_align=["left", "center"])
         self.assertEqual(result, expected_result)

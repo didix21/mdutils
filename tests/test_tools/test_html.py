@@ -122,7 +122,7 @@ class TestHtmlSize(TestCase):
 
         self.assertEqual(expected, actual)
 
-    def test_size_to_width_height_when_providing_x_str_int(self):
+    def test_size_to_width_height_when_providing_int_str_x_int(self):
         try:
             HtmlSize.size_to_width_and_height(size="200dx200")
         except SizeBadFormat:
@@ -130,7 +130,7 @@ class TestHtmlSize(TestCase):
 
         self.fail()
 
-    def test_size_to_width_height_when_providing_x_str_int(self):
+    def test_size_to_width_height_when_providing_str_x_int(self):
         try:
             HtmlSize.size_to_width_and_height(size="fx200")
         except SizeBadFormat:

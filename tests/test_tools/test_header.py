@@ -58,7 +58,7 @@ class TestHeader(TestCase):
             self.assertEqual(header, atx_headers[level.value - 1])
 
         for level in SetextHeaderLevel:
-            title = "Setext Example"  
+            title = "Setext Example"
             header = str(Header(level.value, title, style=HeaderStyle.SETEXT))
             self.assertEqual(header, setext_headers[level.value - 1])
 

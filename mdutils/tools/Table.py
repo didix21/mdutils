@@ -37,7 +37,7 @@ class Table:
             "right": " ---: |",
             None: " --- |",
         }
-        if type(text_align) == str:
+        if isinstance(text_align, str):
             text_align = [text_align.lower()] * columns
 
         elif text_align is None:
@@ -58,7 +58,8 @@ class Table:
 
             if ta not in ta2pat:
                 raise ValueError(
-                    f"text_align's expected value: 'right', 'center', 'left' or None , but in column {i+1} text_align = '{ta}'"
+                    f"text_align's expected value: 'right', 'center', 'left' or None , "
+                    f"but in column {i+1} text_align = '{ta}'"
                 )
 
             column_align_string += ta2pat[ta]
@@ -82,7 +83,8 @@ class Table:
         :param text: a list of strings.
         :type text: list of str
         :param str_or_list text_align: text align argument.
-                                       Values available are: ``'right'``, ``'center'``, ``'left'`` and ``None`` (default).
+                                       Values available are: ``'right'``, ``'center'``, ``'left'``
+                                       and ``None`` (default).
                                        If text_align is a list then individual alignment can be set for each column.
         :return: a markdown table.
         :rtype: str
@@ -90,10 +92,17 @@ class Table:
 
         :Example:
         >>> from mdutils.tools.Table import Table
-        >>> text_list = ['List of Items', 'Description', 'Result', 'Item 1', 'Description of item 1', '10', 'Item 2', 'Description of item 2', '0']
+        >>> text_list = ['List of Items', 'Description', 'Result',
+        ...              'Item 1', 'Description of item 1', '10',
+        ...              'Item 2', 'Description of item 2', '0']
         >>> table = Table().create_table(columns=3, rows=3, text=text_list, text_align='center')
-        >>> print(repr(table))
-        '\\n|List of Items|Description|Result|\\n| :---: | :---: | :---: |\\n|Item 1|Description of item 1|10|\\n|Item 2|Description of item 2|0|\\n'
+        >>> print(table)
+        <BLANKLINE>
+        |List of Items|Description|Result|
+        | :---: | :---: | :---: |
+        |Item 1|Description of item 1|10|
+        |Item 2|Description of item 2|0|
+        <BLANKLINE>
 
 
             .. csv-table:: **Table result on Markdown**
@@ -126,11 +135,11 @@ class Table:
     def create_table_array(self, data: List[List[str]], text_align: Optional[Union[str, list]] = None):
         """
         Create a table from a list of lists.
-        
+
         This method takes a 2D array (list of lists) and creates a markdown table.
         It normalizes the data by converting all elements to strings and ensuring
         all rows have the same number of columns by padding with empty strings.
-        
+
         :param data: A 2D list where each inner list represents a row
         :type data: List[List[str]]
         :param text_align: text align argument, same as create_table.
@@ -139,7 +148,7 @@ class Table:
         :type text_align: Optional[Union[str, list]]
         :return: a markdown table string
         :rtype: str
-        
+
         :Example:
         >>> from mdutils.tools.Table import Table
         >>> data = [['Header 1', 'Header 2'], ['Row 1 Col 1', 'Row 1 Col 2'], ['Row 2 Col 1']]
@@ -149,13 +158,13 @@ class Table:
         """
         if not data:
             return ""
-        
+
         # Find the maximum column count across all rows
         max_columns = max(len(row) for row in data) if data else 0
-        
+
         if max_columns == 0:
             return ""
-        
+
         # Normalize the data: convert all elements to strings and pad rows
         normalized_data = []
         for row in data:
@@ -165,18 +174,19 @@ class Table:
             while len(str_row) < max_columns:
                 str_row.append("")
             normalized_data.append(str_row)
-        
+
         # Flatten the 2D array into a 1D list
         flattened_text = []
         for row in normalized_data:
             flattened_text.extend(row)
-        
+
         # Calculate dimensions
         rows = len(normalized_data)
         columns = max_columns
-        
+
         # Call the existing create_table method
         return self.create_table(columns=columns, rows=rows, text=flattened_text, text_align=text_align)
+
 
 if __name__ == "__main__":
     import doctest

@@ -186,12 +186,12 @@ class TestMdUtils(TestCase):
             + "\n* ["
             + list_headers[0]
             + "](#"
-            + re.sub("[^a-z0-9_\-]", "", list_headers[0].lower().replace(" ", "-"))
+            + re.sub(r"[^a-z0-9_\-]", "", list_headers[0].lower().replace(" ", "-"))
             + ")"
             + "\n* ["
             + list_headers[2]
             + "](#"
-            + re.sub("[^a-z0-9_\-]", "", list_headers[2].lower().replace(" ", "-"))
+            + re.sub(r"[^a-z0-9_\-]", "", list_headers[2].lower().replace(" ", "-"))
             + ")\n"
         )
         self.assertEqual(table_of_contents_result, table_of_content_expected)
@@ -237,7 +237,7 @@ class TestMdUtils(TestCase):
                     + list_headers[x]
                     + "](#"
                     + re.sub(
-                        "[^a-z0-9_\-]", "", list_headers[x].lower().replace(" ", "-")
+                        r"[^a-z0-9_\-]", "", list_headers[x].lower().replace(" ", "-")
                     )
                     + ")"
                 )
@@ -247,7 +247,7 @@ class TestMdUtils(TestCase):
                     + list_headers[x]
                     + "](#"
                     + re.sub(
-                        "[^a-z0-9_\-]", "", list_headers[x].lower().replace(" ", "-")
+                        r"[^a-z0-9_\-]", "", list_headers[x].lower().replace(" ", "-")
                     )
                     + ")"
                 )
@@ -589,7 +589,7 @@ class TestMdUtils(TestCase):
         md_file.create_md_file()
 
         self.assertEqual(self.expected_list, MarkDownFile.read_file("Test_file.md"))
-    
+
     def test_new_list_bold_items(self):
         md_file = MdUtils(file_name="Test_file", title="")
         md_file.new_list(self.complex_bold_items)

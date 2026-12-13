@@ -23,6 +23,9 @@ jobs:
         pip install pytest
         pip install pytest-cov
         pip install mypy
+        pip install flake8
+    - name: Lint with flake8
+      run: flake8 mdutils tests
     - name: Type check
       run: mypy mdutils
     - name: Test unittest
