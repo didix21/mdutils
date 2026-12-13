@@ -6,10 +6,12 @@
 #
 # MIT License: (C) 2020 Dídac Coll
 
+from typing import Optional
+
 
 class Html:
     @staticmethod
-    def paragraph(text: str, align: str = None) -> str:
+    def paragraph(text: str, align: Optional[str] = None) -> str:
         """
         :param text:
         :param align: ``center`` or ``right``.
@@ -28,7 +30,7 @@ class Html:
         return '<p align="{}">\n    {}\n</p>'.format(align, text)
 
     @classmethod
-    def image(cls, path: str, size: str = None, align: str = None) -> str:
+    def image(cls, path: str, size: Optional[str] = None, align: Optional[str] = None) -> str:
         """
 
         :param path:
@@ -55,7 +57,7 @@ class Html:
         return cls.__html_image(path=path, size=size)
 
     @classmethod
-    def __html_image(cls, path: str, size: str = None):
+    def __html_image(cls, path: str, size: Optional[str] = None):
         if size:
             return '<img src="{}" {}/>'.format(
                 path, HtmlSize.size_to_width_and_height(size=size)

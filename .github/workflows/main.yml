@@ -22,6 +22,9 @@ jobs:
       run: | 
         pip install pytest
         pip install pytest-cov
+        pip install mypy
+    - name: Type check
+      run: mypy mdutils
     - name: Test unittest
       run: |
         pytest --cov --junitxml=junit.xml -o junit_family=legacy

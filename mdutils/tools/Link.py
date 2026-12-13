@@ -5,6 +5,8 @@
 # This file is part of mdutils. https://github.com/didix21/mdutils
 #
 # MIT License: (C) 2020 Dídac Coll
+from typing import Optional
+
 from mdutils.tools.TextUtils import TextUtils
 
 
@@ -33,7 +35,7 @@ class Reference:
         return "\n\n\n" + references_as_markdown
 
     def new_link(
-        self, link: str, text: str, reference_tag: str = None, tooltip: str = None
+        self, link: str, text: str, reference_tag: Optional[str] = None, tooltip: Optional[str] = None
     ) -> str:
         """
         :param link:
@@ -54,7 +56,7 @@ class Reference:
         self.__update_ref(link, reference_tag, tooltip)
         return "[" + text + "][" + reference_tag + "]"
 
-    def __update_ref(self, link: str, reference_tag: str, tooltip: str = None):
+    def __update_ref(self, link: str, reference_tag: str, tooltip: Optional[str] = None):
         if not (reference_tag in self.references.keys()):
             if tooltip is not None:
                 self.references.update(
@@ -67,7 +69,7 @@ class Reference:
 
 class Inline:
     @staticmethod
-    def new_link(link: str, text: str = None, tooltip: str = None):
+    def new_link(link: str, text: Optional[str] = None, tooltip: Optional[str] = None):
         """
         :param link:
         :type link: str

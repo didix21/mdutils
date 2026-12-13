@@ -5,7 +5,7 @@
 # This file is part of mdutils. https://github.com/didix21/mdutils
 #
 # MIT License: (C) 2020 Dídac Coll
-from typing import List, Tuple, Union
+from typing import List, Tuple, Union, cast
 import re
 
 
@@ -55,7 +55,7 @@ class TableOfContents:
             return ""
 
         top_level = min(level for level, _ in headers)
-        open_levels = []
+        open_levels: List[int] = []
         elements_to_string = ""
         for level, title in headers:
             if level - top_level >= depth:
@@ -88,7 +88,7 @@ class TableOfContents:
                 isinstance(item, tuple) for item in array_of_title_contents
             ):
                 table_of_contents += self._render_headers(
-                    array_of_title_contents, depth
+                    cast(List[Tuple[int, str]], array_of_title_contents), depth
                 )
             else:
                 table_of_contents += self._loop_through(

@@ -234,3 +234,6 @@ tags
 .DS_Store
 
 # End of https://www.gitignore.io/api/vim,python,pycharm+all,visualstudiocode
+
+# graphify knowledge graph output
+graphify-out/
