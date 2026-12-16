@@ -15,6 +15,27 @@ __project__ = "MdUtils"
 
 
 class TestTable(TestCase):
+    def test_create_table_multiline_cell_stays_on_one_row(self):
+        result = Table().create_table(columns=2, rows=2, text=["a", "b", "multi\nline", "x"])
+        self.assertEqual(result, "\n|a|b|\n| --- | --- |\n|multi<br>line|x|\n")
+
+    def test_create_table_array_multiline_cell_stays_on_one_row(self):
+        result = Table().create_table_array([["a", "b"], ["multi\nline", "x"]])
+        self.assertEqual(result, "\n|a|b|\n| --- | --- |\n|multi<br>line|x|\n")
+
+    def test_create_table_array_windows_newline_gives_one_break(self):
+        result = Table().create_table_array([["a", "b"], ["multi\r\nline", "x"]])
+        self.assertEqual(result, "\n|a|b|\n| --- | --- |\n|multi<br>line|x|\n")
+
+    def test_create_table_array_lone_carriage_return(self):
+        result = Table().create_table_array([["a", "b"], ["multi\rline", "x"]])
+        self.assertEqual(result, "\n|a|b|\n| --- | --- |\n|multi<br>line|x|\n")
+
+    def test_new_table_multiline_cell_through_mdutils(self):
+        md_file = MdUtils(file_name="file_name")
+        md_file.new_table(columns=2, rows=2, text=["h1", "h2", "line1\nline2", "ok"])
+        self.assertIn("|line1<br>line2|ok|", md_file.get_md_text())
+
     def test_create_centered_table(self):
         md_file = MdUtils("file_name")
         table = Table()

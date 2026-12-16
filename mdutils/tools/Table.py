@@ -8,6 +8,17 @@
 from typing import Optional, Union, Iterable, List
 
 
+def escape_table_cell(value: object) -> str:
+    """Keep Markdown cell content on one row and escape column separators."""
+    return (
+        str(value)
+        .replace("|", r"\|")
+        .replace("\r\n", "<br>")
+        .replace("\r", "<br>")
+        .replace("\n", "<br>")
+    )
+
+
 class Table:
     def __init__(self):
         self.rows = 0
@@ -104,13 +115,14 @@ class Table:
         |Item 2|Description of item 2|0|
         <BLANKLINE>
 
-
             .. csv-table:: **Table result on Markdown**
                :header: "List of Items", "Description", "Results"
 
                "Item 1", "Description of Item 1", 10
                "Item 2", "Description of Item 2", 0
 
+        >>> Table().create_table(columns=2, rows=2, text=["a", "b", "multi\\nline", 42]).splitlines()
+        ['', '|a|b|', '| --- | --- |', '|multi<br>line|42|']
 
         """
         self.columns = columns
@@ -125,7 +137,7 @@ class Table:
                 else:
                     table += "|"
                     for _ in range(columns):
-                        table += str(text[index]).replace("|", r"\|") + "|"
+                        table += escape_table_cell(text[index]) + "|"
                         index += 1
                 table += "\n"
             return table
@@ -155,6 +167,9 @@ class Table:
         >>> table = Table().create_table_array(data=data, text_align='center')
         >>> print(repr(table))
         '\\n|Header 1|Header 2|\\n| :---: | :---: |\\n|Row 1 Col 1|Row 1 Col 2|\\n|Row 2 Col 1||\\n'
+
+        >>> Table().create_table_array([["a\\r\\nb", "c"], ["x|y\\nnext"]]).splitlines()
+        ['', '|a<br>b|c|', '| --- | --- |', '|x\\\\|y<br>next||']
         """
         if not data:
             return ""
