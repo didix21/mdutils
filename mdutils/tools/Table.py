@@ -10,7 +10,13 @@ from typing import Optional, Union, Iterable, List
 
 def escape_table_cell(value: object) -> str:
     """Keep Markdown cell content on one row and escape column separators."""
-    return str(value).replace("|", r"\|").replace("\r\n", "<br>").replace("\n", "<br>")
+    return (
+        str(value)
+        .replace("|", r"\|")
+        .replace("\r\n", "<br>")
+        .replace("\r", "<br>")
+        .replace("\n", "<br>")
+    )
 
 
 class Table:
@@ -109,15 +115,14 @@ class Table:
         |Item 2|Description of item 2|0|
         <BLANKLINE>
 
-        >>> Table().create_table(columns=2, rows=2, text=["a", "b", "multi\\nline", 42]).splitlines()
-        ['', '|a|b|', '| --- | --- |', '|multi<br>line|42|']
-
             .. csv-table:: **Table result on Markdown**
                :header: "List of Items", "Description", "Results"
 
                "Item 1", "Description of Item 1", 10
                "Item 2", "Description of Item 2", 0
 
+        >>> Table().create_table(columns=2, rows=2, text=["a", "b", "multi\\nline", 42]).splitlines()
+        ['', '|a|b|', '| --- | --- |', '|multi<br>line|42|']
 
         """
         self.columns = columns
