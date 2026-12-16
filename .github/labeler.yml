@@ -4,4 +4,4 @@ enhancement:
 bug:
   - head-branch: ['^fix/', '^bug/', '^bugfix/']
 maintenance:
-  - head-branch: ['^chore/', '^maintenance/']
+  - head-branch: ['^chore/', '^ci/', '^maintenance/']
