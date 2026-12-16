@@ -7,15 +7,15 @@ Please note we have a code of conduct, please follow it in all your interactions
 ## Branches
 
 Create your branch from `master` and name it `<prefix>/GH-<issue>`, optionally followed by a short slug, for example `fix/GH-120-bullet-markers`.
-The prefix sets the PR label automatically (see `.github/pr-labeler.yml`), and that label decides where the change appears in the release notes and which part of the version is bumped:
+The prefix sets the PR label automatically (see `.github/labeler.yml`), and that label decides where the change appears in the release notes and which part of the version is bumped:
 
 | Branch prefix | PR label | Release notes section |
 |---|---|---|
 | `feature/`, `feat/` | `enhancement` | 🚀 Features |
 | `fix/`, `bug/`, `bugfix/` | `bug` | 🐛 Bug Fixes |
-| `chore/`, `maintenance/` | `maintenance` | 🧰 Maintenance |
+| `chore/`, `ci/`, `maintenance/` | `maintenance` | 🧰 Maintenance |
 
-Use `maintenance/` for CI, documentation and other changes that don't affect the library's behavior.
+Use `ci/` for CI changes, and `maintenance/` for documentation and other changes that don't affect the library's behavior.
 If a PR introduces a breaking change, add the `breakingchange` label by hand so the next release is a major version.
 
 ## Commit messages
