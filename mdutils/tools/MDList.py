@@ -118,4 +118,4 @@ class MDCheckbox(MDListHelper):
 
     @classmethod
     def __is_checked(cls, item: str) -> bool:
-        return item.startswith("x")
+        return item.startswith("x ")

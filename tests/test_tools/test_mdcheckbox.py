@@ -75,3 +75,12 @@ class TestMDCheckbox(TestCase):
         checkbox = MDCheckbox(complex_items)
 
         self.assertEqual(expected_checkbox_list, checkbox.get_md())
+
+    def test_checkbox_items_starting_with_x(self):
+        # Only "x " (x followed by a space) marks an item as checked;
+        # words that merely start with the letter x stay unchecked.
+        checkbox = MDCheckbox(["xylophone", "x done", "x"])
+
+        self.assertEqual(
+            "- [ ] xylophone\n- [x] done\n- [ ] x\n", checkbox.get_md()
+        )
