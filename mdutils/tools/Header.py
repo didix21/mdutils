@@ -108,9 +108,9 @@ class Header:
         if not link:
             link = "#" + text.lower().replace(" ", "-")
         elif link[0] != "#":
-            link = link.lower().replace(" ", "-")
+            link = "#" + link.lower().replace(" ", "-")
         else:
-            link = "#" + link
+            link = link.lower().replace(" ", "-")
 
         return "[" + text + "](" + link + ")"
 
