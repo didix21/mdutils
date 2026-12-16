@@ -86,3 +86,12 @@ class TestHeader(TestCase):
             title = "Setext Example"
             header = Header.choose_header(level.value, title, style="setext")
             self.assertEqual(header, setext_headers[level.value - 1])
+
+    def test_header_anchor_custom_link_without_hash(self):
+        self.assertEqual(Header.header_anchor("Section 1", "custom-link"), "[Section 1](#custom-link)")
+
+    def test_header_anchor_custom_link_with_hash(self):
+        self.assertEqual(Header.header_anchor("Section 1", "#existing-link"), "[Section 1](#existing-link)")
+
+    def test_header_anchor_generated_link(self):
+        self.assertEqual(Header.header_anchor("Section 1"), "[Section 1](#section-1)")
