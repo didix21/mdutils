@@ -2,6 +2,8 @@ from enum import Enum, auto
 import warnings
 from typing import Optional
 
+from mdutils._shared.anchors import slugify
+
 
 class AtxHeaderLevel(Enum):
     TITLE = auto()          # H1 - Main title (largest and most important)
@@ -106,7 +108,7 @@ class Header:
         [Section 1](#existing-link)
         """
         if not link:
-            link = "#" + text.lower().replace(" ", "-")
+            link = "#" + slugify(text)
         elif link[0] != "#":
             link = "#" + link.lower().replace(" ", "-")
         else:
