@@ -267,6 +267,44 @@ class TestMdUtils(TestCase):
         self.assertEqual(data_file_result, data_file_expected)
         os.remove("Test_file.md")
 
+    @staticmethod
+    def _toc_anchors(md_file: MdUtils) -> list:
+        return re.findall(r"^\t*\* \[.*\]\(#(.*)\)$", md_file.get_md_text(), flags=re.MULTILINE)
+
+    def test_table_of_contents_counts_the_title_anchor(self):
+        md_file = MdUtils(file_name="Test_file", title="Intro")
+        md_file.new_header(level=1, title="Intro")
+        md_file.new_table_of_contents()
+
+        self.assertEqual(self._toc_anchors(md_file), ["intro-1"])
+
+    def test_table_of_contents_counts_its_own_header_anchor(self):
+        md_file = MdUtils(file_name="Test_file")
+        md_file.new_header(level=1, title="Table of contents")
+        md_file.new_table_of_contents()
+
+        self.assertEqual(self._toc_anchors(md_file), ["table-of-contents-1"])
+
+    def test_table_of_contents_counts_unlisted_header_anchors(self):
+        md_file = MdUtils(file_name="Test_file")
+        md_file.new_header(level=1, title="Notes", add_table_of_contents="n")
+        md_file.new_header(level=1, title="Notes")
+        md_file.new_header(level=1, title="Notes", add_table_of_contents="n")
+        md_file.new_header(level=1, title="Notes")
+        md_file.new_table_of_contents()
+
+        self.assertEqual(self._toc_anchors(md_file), ["notes-1", "notes-3"])
+
+    def test_table_of_contents_with_marker_counts_its_header_at_the_marker(self):
+        md_file = MdUtils(file_name="Test_file", title="Index")
+        md_file.new_header(level=1, title="Index")
+        marker = md_file.create_marker("toc")
+        md_file.new_header(level=1, title="Index")
+        md_file.new_table_of_contents(table_title="Index", marker=marker)
+
+        # Title: #index, first header: #index-1, table of contents header: #index-2, last header: #index-3.
+        self.assertEqual(self._toc_anchors(md_file), ["index-1", "index-3"])
+
     def test_new_paragraph(self):
         md_file = MdUtils(file_name="Test_file", title="")
         created_value = md_file.new_paragraph(
