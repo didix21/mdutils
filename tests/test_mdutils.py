@@ -6,6 +6,7 @@
 #
 # MIT License: (C) 2018 Dídac Coll
 
+import warnings
 from unittest import TestCase
 from mdutils.mdutils import MdUtils
 from mdutils.tools.TextUtils import Align
@@ -484,6 +485,23 @@ class TestMdUtils(TestCase):
             return
 
         self.fail()
+
+    def test_new_reference_link_reusing_tag_for_different_link_warns(self):
+        md_file = MdUtils(file_name="Test_file", title="")
+        link = "https://github.com/didix21/mdutils"
+        md_file.new_reference_link(
+            link=link, text="first", reference_tag="mdutils"
+        )
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            md_file.new_reference_link(
+                link="https://example.com", text="second", reference_tag="mdutils"
+            )
+
+        self.assertEqual(1, len(caught))
+        self.assertTrue(issubclass(caught[0].category, UserWarning))
+        self.assertEqual({"mdutils": link}, md_file.reference.get_references())
 
     def test_new_bold_reference_link(self):
         md_file = MdUtils(file_name="Test_file", title="")
