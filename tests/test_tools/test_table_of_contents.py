@@ -108,3 +108,35 @@ class TestTableOfContents(TestCase):
             "\n* [Install](#install)\n\t* [Pip](#pip)\n* [Usage](#usage)\n",
             TableOfContents().create_table_of_contents(headers, depth=2),
         )
+
+    def test_anchors_keep_unicode_letters_and_number_duplicates(self):
+        headers = [(1, "Café"), (1, "Intro"), (1, "Intro")]
+        expects = "\n* [Café](#café)\n* [Intro](#intro)\n* [Intro](#intro-1)\n"
+
+        self.assertEqual(TableOfContents().create_table_of_contents(headers), expects)
+
+    def test_nested_list_anchors_number_duplicates(self):
+        array_of_contents = ["Install", ["Notes", []], "Usage", ["Notes", []]]
+        expects = (
+            "\n* [Install](#install)\n\t* [Notes](#notes)\n"
+            "* [Usage](#usage)\n\t* [Notes](#notes-1)\n"
+        )
+
+        self.assertEqual(
+            TableOfContents().create_table_of_contents(array_of_contents, depth=2), expects
+        )
+
+    def test_headers_below_depth_still_take_their_anchor(self):
+        headers = [(1, "Setup"), (2, "Notes"), (1, "Notes")]
+        nested = ["Setup", ["Notes", []], "Notes", []]
+        expects = "\n* [Setup](#setup)\n* [Notes](#notes-1)\n"
+
+        self.assertEqual(TableOfContents().create_table_of_contents(headers, depth=1), expects)
+        self.assertEqual(TableOfContents().create_table_of_contents(nested, depth=1), expects)
+
+    def test_anchors_are_new_for_each_table(self):
+        toc = TableOfContents()
+        headers = [(1, "Intro")]
+
+        self.assertEqual(toc.create_table_of_contents(headers), "\n* [Intro](#intro)\n")
+        self.assertEqual(toc.create_table_of_contents(headers), "\n* [Intro](#intro)\n")

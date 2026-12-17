@@ -8,6 +8,7 @@
 
 from unittest import TestCase
 from mdutils.tools.Header import Header, AtxHeaderLevel, SetextHeaderLevel, HeaderStyle
+from mdutils.tools.TableOfContents import TableOfContents
 
 
 class TestHeader(TestCase):
@@ -95,3 +96,13 @@ class TestHeader(TestCase):
 
     def test_header_anchor_generated_link(self):
         self.assertEqual(Header.header_anchor("Section 1"), "[Section 1](#section-1)")
+
+    def test_header_anchor_uses_github_anchor(self):
+        self.assertEqual(Header.header_anchor("Section 1"), "[Section 1](#section-1)")
+        self.assertEqual(Header.header_anchor("Café & Crème!"), "[Café & Crème!](#café--crème)")
+
+    def test_header_anchor_matches_table_of_contents(self):
+        for title in ["Section 1", "Café", "C++ & Rust!", "What's new?"]:
+            with self.subTest(title=title):
+                toc = TableOfContents().create_table_of_contents([(1, title)])
+                self.assertEqual(toc, "\n* " + Header.header_anchor(title) + "\n")
