@@ -49,13 +49,47 @@ docs(contributing): document branch naming and Conventional Commits
 2. Ensure your pull request contains a single commit that references the issue it solves in a footer, for example `Closes #7`.
 3. You may merge the Pull Request in once you have the sign-off of two other developers, or if you do not have permission to do that, you may request the second reviewer to merge it for you.
 
-## Deployment
+## Releasing a new version
 
-1. The versioning scheme we use is [SemVer](http://semver.org/).
-2. Increase the version number in the `doc/source/conf.py` file.
-3. Increase the version number in the `setup.py` file.
-4. Increase the version number in the `pyproject.toml` file.
-5. Increase the version number in the `.github_changelog_generator` file.
-6. Run `github_changelog_generator -u didix21 -p mdutils`.
-7. Run `python -m build`.
-8. Upload package to pypi: `twine upload dist/*`.
+Releases are automated with GitHub Actions, and only maintainers can make them. The versioning scheme we use is [SemVer](http://semver.org/).
+
+Every push to `master` updates a draft release with the merged PRs. The PR labels decide its version: `breakingchange` bumps the major version, `enhancement` the minor version, and anything else the patch version.
+
+**Don't change the version number or `CHANGELOG.md` by hand**, the workflow does it.
+
+### 1. Check that `master` is ready
+
+- The milestone has no open issues or PRs.
+- The checks pass on the latest commit of `master`.
+- The draft in [Releases](https://github.com/didix21/mdutils/releases) has the expected version and lists all the merged PRs. If something is wrong, fix the PR labels and run the **Release Drafter** workflow again.
+
+### 2. Prepare the release
+
+Run the [Prepare release](https://github.com/didix21/mdutils/actions/workflows/prepare-release.yml) workflow on `master`, from the Actions tab or with:
+
+```
+gh workflow run prepare-release.yml --ref master
+```
+
+It runs the tests, updates the version and `CHANGELOG.md`, builds the package, attaches it to the draft release and pushes a `Bump version to vX.Y.Z` commit to `master`.
+
+From here until the release is published, **don't merge anything into `master`**. The tag is created from `master` when you publish, so it would include changes that aren't in the package.
+
+### 3. Review the draft
+
+- The `.whl` and `.tar.gz` files are attached and have the new version in their names.
+- The release notes mention any change that users may notice, such as different output or new warnings. Edit them at this point, because each push to `master` regenerates the draft.
+
+### 4. Publish
+
+Edit the draft release, select **Set as the latest release** and publish it. This creates the tag and starts the [Publish release to PyPI](https://github.com/didix21/mdutils/actions/workflows/publish.yml) workflow, which uploads the attached files to [PyPI](https://pypi.org/project/mdutils/).
+
+**This can't be undone**: PyPI doesn't allow uploading the same version twice.
+
+If the upload fails, fix the cause and run the workflow again with the release tag:
+
+```
+gh workflow run publish.yml -f tag=vX.Y.Z
+```
+
+Finally, check that the new version is on PyPI and close the milestone.
