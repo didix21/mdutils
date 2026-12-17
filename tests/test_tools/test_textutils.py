@@ -31,6 +31,8 @@ class TestTextUtils(TestCase):
         self.assertEqual("```a``b```", TextUtils.inline_code("a``b"))
         # a leading or trailing backtick is separated from the delimiter by a space
         self.assertEqual("`` `x ``", TextUtils.inline_code("`x"))
+        # a text that is only a backtick
+        self.assertEqual("`` ` ``", TextUtils.inline_code("`"))
 
     def test_center_text(self):
         expects = "<center>Text Center Alignment Example</center>"
