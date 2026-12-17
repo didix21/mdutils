@@ -1,4 +1,4 @@
-from setuptools import setup
+from setuptools import setup, find_packages
 
 setup(name='mdutils',
       version='1.9.0',
@@ -10,7 +10,7 @@ setup(name='mdutils',
       description='Useful package for creating Markdown files while executing python code.',
       long_description=open('./doc/source/README.rst').read(),
       platforms=['Python 3.6', 'Python 3.7', 'Python 3.8'],
-      packages=['mdutils', 'mdutils.tools', 'mdutils.fileutils'],
+      packages=find_packages(include=['mdutils', 'mdutils.*']),
       include_package_data=True,
       zip_safe=False,
       url='https://github.com/didix21/mdutils',
