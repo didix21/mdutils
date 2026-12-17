@@ -101,6 +101,61 @@ class TestMdUtils(TestCase):
 
         self.assertEqual(md_file.get_md_text(), MarkDownFile.read_file("Test_file.md"))
 
+    def test_get_md_text_warns_for_unreplaced_marker(self):
+        md_file = MdUtils(file_name="Test_file")
+        md_file.create_marker("m")
+
+        with self.assertWarnsRegex(UserWarning, "Marker 'm' was never replaced"):
+            md_file.get_md_text()
+
+    def test_get_md_text_warns_once_for_each_unreplaced_marker(self):
+        md_file = MdUtils(file_name="Test_file")
+        md_file.create_marker("first")
+        md_file.create_marker("second")
+        md_file.create_marker("first")
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            md_file.get_md_text()
+
+        self.assertEqual(
+            ["Marker 'first'", "Marker 'second'"],
+            [str(warning.message).split(" was")[0] for warning in caught],
+        )
+
+    def test_get_md_text_does_not_warn_for_replaced_markers(self):
+        md_file = MdUtils(file_name="Test_file")
+        paragraph_marker = md_file.create_marker("paragraph")
+        toc_marker = md_file.create_marker("toc")
+        md_file.new_header(level=1, title="Header")
+        md_file.write("Some text", marker=paragraph_marker)
+        md_file.new_table_of_contents(marker=toc_marker)
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            text = md_file.get_md_text()
+
+        self.assertEqual([], [str(warning.message) for warning in caught])
+        self.assertNotIn("##--[", text)
+
+    def test_get_md_text_does_not_warn_for_marker_like_text(self):
+        md_file = MdUtils(file_name="Test_file")
+        md_file.write("Use `##--[toc]--##` to place the TOC")
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            text = md_file.get_md_text()
+
+        self.assertEqual([], [str(warning.message) for warning in caught])
+        self.assertIn("##--[toc]--##", text)
+
+    def test_create_md_file_warns_for_unreplaced_marker(self):
+        md_file = MdUtils(file_name="Test_file")
+        md_file.create_marker("m")
+
+        with self.assertWarnsRegex(UserWarning, "Marker 'm' was never replaced"):
+            md_file.create_md_file()
+
     def test_new_header_level_2_without_level_1(self):
         md_file = MdUtils(file_name="Test_file", title="Markdown File Example")
         md_file.new_header(level=2, title="Atx Header 2")

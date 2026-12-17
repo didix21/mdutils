@@ -28,6 +28,7 @@ from mdutils.tools.TextUtils import Align, TextUtils
 from mdutils.tools.MDList import MDList, MDCheckbox
 from textwrap import fill
 from typing import Dict, Union, Optional, List, Tuple
+import warnings
 
 
 class MdUtils:
@@ -83,6 +84,9 @@ class MdUtils:
         The title, table of contents, body and references are separated by a single blank line. The text never
         starts with blank lines and ends with exactly one newline, or is empty if nothing was added.
 
+        A ``UserWarning`` is emitted for each marker created with ``create_marker`` that was never replaced, because
+        the raw marker ends up in the text.
+
         :return: return a string with the markdown text."""
         sections = (
             self.title,
@@ -93,7 +97,20 @@ class MdUtils:
         text = "\n\n".join(
             section.strip("\n") for section in sections if section.strip("\n")
         )
+        self._warn_unreplaced_markers(text)
         return text + "\n" if text else ""
+
+    def _warn_unreplaced_markers(self, text: str) -> None:
+        for marker in self._headers_before_marker:
+            if marker not in text:
+                continue
+            name = marker[len("##--["):-len("]--##")]
+            warnings.warn(
+                f"Marker '{name}' was never replaced, so '{marker}' is written to the markdown text. "
+                "Pass the marker to a method that takes marker=, such as write() or new_table_of_contents().",
+                UserWarning,
+                stacklevel=3,
+            )
 
     def read_md_file(self, file_name: str) -> str:
         """Reads a Markdown file and save it to global class `file_data_text`.
