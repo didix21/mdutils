@@ -1,7 +1,7 @@
 from setuptools import setup, find_packages
 
 setup(name='mdutils',
-      version='1.9.0',
+      version='1.9.1',
       license='MIT',
       author='Didac Coll',
       author_email='didaccoll_93@hotmail.com',

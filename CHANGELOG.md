@@ -1,5 +1,52 @@
 # Changelog
 
+## [v1.9.1](https://github.com/didix21/mdutils/tree/v1.9.1) (2026-12-17)
+
+[Full Changelog](https://github.com/didix21/mdutils/compare/v1.9.0...v1.9.1)
+
+**Implemented enhancements:**
+
+- feat\(mdutils\): MdUtils.add\(element\) to render mdutils.ui elements into the current API [\#151](https://github.com/didix21/mdutils/issues/151)
+- feat\(ui\): define the escaping policy [\#150](https://github.com/didix21/mdutils/issues/150)
+- feat\(ui\): core elements and renderer [\#149](https://github.com/didix21/mdutils/issues/149)
+- RFC: declarative SwiftUI-style API \(mdutils.ui\) [\#148](https://github.com/didix21/mdutils/issues/148)
+
+**Fixed bugs:**
+
+- fix\(toc\): duplicate anchors ignore the title, the TOC header and unlisted headers [\#175](https://github.com/didix21/mdutils/issues/175)
+- fix\(fileutils\): append\_after\_second\_line corrupts files with Windows line endings [\#165](https://github.com/didix21/mdutils/issues/165)
+- fix\(mdutils\): markers that are never filled in end up in the output [\#146](https://github.com/didix21/mdutils/issues/146)
+- fix\(links\): reusing a reference tag for a different URL is silently ignored [\#145](https://github.com/didix21/mdutils/issues/145)
+- fix\(table\): newlines in cells break the table [\#144](https://github.com/didix21/mdutils/issues/144)
+- fix\(lists\): checkbox items starting with "x" are checked and lose their first letter [\#143](https://github.com/didix21/mdutils/issues/143)
+- fix\(header\): header\_anchor drops or doubles '\#' in custom links [\#142](https://github.com/didix21/mdutils/issues/142)
+- fix\(toc\): GitHub-style anchors for non-ASCII and duplicate headers [\#141](https://github.com/didix21/mdutils/issues/141)
+- fix\(toc\): count the title, the TOC header and unlisted headers when numbering anchors [\#176](https://github.com/didix21/mdutils/pull/176) ([didix21](https://github.com/didix21))
+- fix\(mdutils\): warn about markers that are never filled in [\#174](https://github.com/didix21/mdutils/pull/174) ([alphan3231](https://github.com/alphan3231))
+- fix\(toc\): GitHub-style anchors for non-ASCII and duplicate headers [\#173](https://github.com/didix21/mdutils/pull/173) ([alphan3231](https://github.com/alphan3231))
+- fix\(fileutils\): keep line endings in append\_after\_second\_line [\#172](https://github.com/didix21/mdutils/pull/172) ([alphan3231](https://github.com/alphan3231))
+- fix\(links\): warn when a reference tag is reused for a different link [\#169](https://github.com/didix21/mdutils/pull/169) ([Beehtrix](https://github.com/Beehtrix))
+- fix\(header\): give custom header\_anchor links a single leading '\#' [\#166](https://github.com/didix21/mdutils/pull/166) ([Kadafimuamar](https://github.com/Kadafimuamar))
+- fix\(lists\): only treat "x " prefix as checked in MDCheckbox [\#164](https://github.com/didix21/mdutils/pull/164) ([Kadafimuamar](https://github.com/Kadafimuamar))
+- fix\(table\): keep multiline cells on a single Markdown row [\#158](https://github.com/didix21/mdutils/pull/158) ([Surgoz](https://github.com/Surgoz))
+- fix\(textutils\): code spans and code blocks that contain backticks [\#138](https://github.com/didix21/mdutils/pull/138) ([bryanlundberg](https://github.com/bryanlundberg))
+
+**Closed issues:**
+
+- docs\(contributing\): document the automated release process [\#178](https://github.com/didix21/mdutils/issues/178)
+- build\(setup\): hard-coded package list leaves new subpackages out of the wheel [\#170](https://github.com/didix21/mdutils/issues/170)
+- ci\(labeler\): label ci/ branches as maintenance [\#167](https://github.com/didix21/mdutils/issues/167)
+- ci: run doctests and fix the broken ones [\#147](https://github.com/didix21/mdutils/issues/147)
+- ci\(labeler\): labeler fails on PRs from forks [\#139](https://github.com/didix21/mdutils/issues/139)
+
+**Merged pull requests:**
+
+- docs\(contributing\): document the automated release process [\#179](https://github.com/didix21/mdutils/pull/179) ([didix21](https://github.com/didix21))
+- ci\(tests\): run doctests and fix the broken ones [\#177](https://github.com/didix21/mdutils/pull/177) ([didix21](https://github.com/didix21))
+- build\(setup\): discover packages with find\_packages [\#171](https://github.com/didix21/mdutils/pull/171) ([didix21](https://github.com/didix21))
+- ci\(labeler\): label ci/ branches as maintenance [\#168](https://github.com/didix21/mdutils/pull/168) ([didix21](https://github.com/didix21))
+- ci\(labeler\): run on pull\_request\_target so fork PRs get labeled [\#140](https://github.com/didix21/mdutils/pull/140) ([didix21](https://github.com/didix21))
+
 ## [v1.9.0](https://github.com/didix21/mdutils/tree/v1.9.0) (2026-12-13)
 
 [Full Changelog](https://github.com/didix21/mdutils/compare/v1.8.1...v1.9.0)
