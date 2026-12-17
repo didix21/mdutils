@@ -27,7 +27,7 @@ jobs:
     environment: pypi        # GitHub Environment gate (reviewers etc.)
 
     steps:
-      - uses: actions/checkout@v3   # makes refs/tags/* available for validation
+      - uses: actions/checkout@v7   # makes refs/tags/* available for validation
 
       ########################################################################
       # Resolve which tag to use and expose it via “outputs.tag”
