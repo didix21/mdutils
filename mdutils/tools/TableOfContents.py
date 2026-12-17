@@ -96,6 +96,7 @@ class TableOfContents:
         depth: int = 1,
     ) -> str:
         """This method can create a table of contents using an array of the different titles. The depth can be changed.
+
         :param array_of_title_contents: either a nested list of header titles, where each title is followed by a list
             with its sub-headers, or a flat list of ``(level, title)`` tuples in document order. With tuples, levels may
             be skipped and ``depth`` is counted from the shallowest header. A tuple can also be

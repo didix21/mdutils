@@ -82,7 +82,7 @@ class MarkDownFile(object):
 
     @staticmethod
     def read_file(file_name: str) -> str:
-        """Read a Markdown file using a file name. It is not necessary to add *.md extension.
+        """Read a Markdown file using a file name. It is not necessary to add ``.md`` extension.
 
         :param file_name: Markdown file's name.
         :type file_name: str

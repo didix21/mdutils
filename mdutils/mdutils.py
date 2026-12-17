@@ -133,12 +133,13 @@ class MdUtils:
         :rtype: str
 
         :Example:
+
         >>> from mdutils import MdUtils
         >>> mdfile = MdUtils("Header_Example")
-        >>> print(mdfile.new_header(level=2, title='Header Level 2 Title', style='atx', add_table_of_contents='y'))
+        >>> mdfile.new_header(level=2, title='Header Level 2 Title', style='atx', add_table_of_contents='y')
         '\\n## Header Level 2 Title\\n'
-        >>> print(mdfile.new_header(level=2, title='Header Title', style='setext'))
-        '\\nHeader Title\\n-------------\\n'
+        >>> mdfile.new_header(level=2, title='Header Title', style='setext')
+        '\\nHeader Title\\n------------\\n'
 
         """
         self._headers.append((level, title, add_table_of_contents == "y"))
@@ -232,6 +233,7 @@ class MdUtils:
         :rtype: str
 
         :Example:
+
         >>> from mdutils import MdUtils
         >>> md = MdUtils(file_name='Example')
         >>> text_list = ['List of Items', 'Description', 'Result',
@@ -531,22 +533,19 @@ class MdUtils:
             If param reference_tag is not provided, text param will be used instead.
 
         :Example:
+
         >>> from mdutils import MdUtils
         >>> md = MdUtils("Reference link")
         >>> link = md.new_reference_link(link='https://github.com', text='github', reference_tag='git')
-        >>> md.new_link(link)
         >>> print(repr(link))
         '[github][git]'
         >>> link = md.new_reference_link(link='https://github.com/didix21/mdutils', text='mdutils')
-        >>> md.new_link(link)
         >>> print(repr(link))
         '[mdutils]'
         >>> link = md.new_line(md.new_reference_link(link='https://github.com/didix21/mdutils', text='mdutils',
         ...                                          reference_tag='md', bold_italics_code='b'))
-        >>> md.new_link(link)
         >>> print(repr(link))
-        '[**mdutils**][md]'
-        >>> md.create_md_file()
+        '\\n[**mdutils**][md]'
 
         """
 
