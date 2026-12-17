@@ -7,6 +7,8 @@
 # MIT License: (C) 2020 Dídac Coll
 
 from unittest import TestCase
+import warnings
+
 from mdutils.tools.Link import Reference
 
 
@@ -126,3 +128,43 @@ class TestReference(TestCase):
         actual_reference_markdown = reference.get_references_as_markdown()
 
         self.assertEqual(expected_references_markdown, actual_reference_markdown)
+
+    def test_reusing_reference_tag_with_different_link_warns(self):
+        reference = Reference()
+        reference.new_link("http://a", "first", "tag")
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            actual_link = reference.new_link("http://b", "second", "tag")
+
+        self.assertEqual("[second][tag]", actual_link)
+        self.assertEqual({"tag": "http://a"}, reference.get_references())
+        self.assertEqual(1, len(caught))
+        self.assertTrue(issubclass(caught[0].category, UserWarning))
+        self.assertIn("tag", str(caught[0].message))
+        self.assertIn("http://a", str(caught[0].message))
+        self.assertIn("http://b", str(caught[0].message))
+
+    def test_reusing_reference_tag_with_same_link_does_not_warn(self):
+        reference = Reference()
+        link = "https://github.com/didix21/mdutils"
+        reference.new_link(link, "first", "tag")
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            reference.new_link(link, "second", "tag")
+
+        self.assertEqual([], caught)
+        self.assertEqual({"tag": link}, reference.get_references())
+
+    def test_reusing_reference_tag_with_same_link_and_tooltip_does_not_warn(self):
+        reference = Reference()
+        link = "https://github.com/didix21/mdutils"
+        reference.new_link(link, "first", "tag")
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            reference.new_link(link, "second", "tag", tooltip="my tooltip")
+
+        self.assertEqual([], caught)
+        self.assertEqual({"tag": link}, reference.get_references())
