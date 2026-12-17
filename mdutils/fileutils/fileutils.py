@@ -52,20 +52,33 @@ class MarkDownFile(object):
             self.file.write(data)
 
     def append_after_second_line(self, data: str):
-        """Write after the file's first line.
+        """Insert ``data`` as a new line after the file's second line.
+
+        The file's existing line endings are kept as they are. The inserted text uses the line ending of the
+        file's first line (``\\n`` if the file has none yet).
 
         :param str data: is a string containing all the data that is written in the markdown file.
         """
-        with open(f"{self.file_name}", "r+", encoding="utf-8") as self.file:
-            file_data = self.file.read()  # Save all the file's content
-            self.file.seek(0, 0)  # Place file pointer at the beginning
-            first_line = self.file.readline()  # Read the first line
-            second_line = self.file.readline()  # Read the second line
-            self.file.seek(
-                len(first_line + second_line), 0
-            )  # Place file pointer at the end of the first line
-            self.file.write(data)  # Write data
-            self.file.write("\n" + file_data[len(first_line + second_line):])
+        with open(f"{self.file_name}", "r", encoding="utf-8", newline="") as self.file:
+            first_line = self.file.readline()
+            second_line = self.file.readline()
+            rest = self.file.read()
+
+        line_ending = self._get_line_ending(first_line)
+        head = first_line + second_line
+        if head and not head.endswith(("\r\n", "\n", "\r")):
+            head += line_ending
+        data = data.replace("\r\n", "\n").replace("\n", line_ending)
+
+        with open(f"{self.file_name}", "w", encoding="utf-8", newline="") as self.file:
+            self.file.write(head + data + line_ending + rest)
+
+    @staticmethod
+    def _get_line_ending(line: str) -> str:
+        for line_ending in ("\r\n", "\n", "\r"):
+            if line.endswith(line_ending):
+                return line_ending
+        return "\n"
 
     @staticmethod
     def read_file(file_name: str) -> str:
