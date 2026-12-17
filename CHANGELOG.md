@@ -4,13 +4,6 @@
 
 [Full Changelog](https://github.com/didix21/mdutils/compare/v1.9.0...v1.9.1)
 
-**Implemented enhancements:**
-
-- feat\(mdutils\): MdUtils.add\(element\) to render mdutils.ui elements into the current API [\#151](https://github.com/didix21/mdutils/issues/151)
-- feat\(ui\): define the escaping policy [\#150](https://github.com/didix21/mdutils/issues/150)
-- feat\(ui\): core elements and renderer [\#149](https://github.com/didix21/mdutils/issues/149)
-- RFC: declarative SwiftUI-style API \(mdutils.ui\) [\#148](https://github.com/didix21/mdutils/issues/148)
-
 **Fixed bugs:**
 
 - fix\(toc\): duplicate anchors ignore the title, the TOC header and unlisted headers [\#175](https://github.com/didix21/mdutils/issues/175)
