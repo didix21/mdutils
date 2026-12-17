@@ -7,9 +7,9 @@ jobs:
   prepare-release:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Set up Python 3.10
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: '3.10'
     - name: "Get latest release draft"
@@ -40,7 +40,7 @@ jobs:
         ./scripts/update-release.py -v ${{ steps.latest_prerelease.outputs.tag_name }}
 
     - name: "✏️ Generate release changelog"
-      uses: heinrichreimer/github-changelog-generator-action@v2.3
+      uses: heinrichreimer/github-changelog-generator-action@v2.4
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -67,7 +67,7 @@ jobs:
         git commit -m "Bump version to ${{ steps.latest_prerelease.outputs.tag_name }}" -a
 
     - name: Push changes
-      uses: ad-m/github-push-action@v0.6.0
+      uses: ad-m/github-push-action@v1.3.0
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         branch: ${{ github.ref }}
