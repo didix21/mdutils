@@ -44,9 +44,13 @@ class Html:
         :rtype: str
 
         :Example:
+
         >>> Html.image(path='../image.jpg', size='200', align='center')
+        '<p align="center">\\n    <img src="../image.jpg" width="200"/>\\n</p>'
         >>> Html.image(path='../image.jpg', size='x200', align='left')
+        '<p align="left">\\n    <img src="../image.jpg" height="200"/>\\n</p>'
         >>> Html.image(path='../image.jpg', size='300x400')
+        '<img src="../image.jpg" width="300" height="400"/>'
         """
 
         if align:

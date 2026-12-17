@@ -30,7 +30,7 @@ jobs:
       run: mypy mdutils
     - name: Test unittest
       run: |
-        pytest --cov --junitxml=junit.xml -o junit_family=legacy
+        pytest --cov --junitxml=junit.xml -o junit_family=legacy --doctest-modules mdutils tests
     - name: Upload test results to Codecov
       if: ${{ !cancelled() }}
       uses: codecov/test-results-action@v1

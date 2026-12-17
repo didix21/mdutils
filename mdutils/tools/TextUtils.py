@@ -52,8 +52,14 @@ class TextUtils:
 
         :param text: a text string.
         :type text: str
-        :return: a string like this example: ``'_text_'``
-        :rtype: str"""
+        :return: a string like this example: ``'*text*'``
+        :rtype: str
+
+        :Example:
+
+        >>> TextUtils.italics("text")
+        '*text*'
+        """
         return "*" + text + "*"
 
     @staticmethod
@@ -62,9 +68,15 @@ class TextUtils:
 
         :param text: a text string.
         :type text: str
-        :return: a string like this example: ``'``text``'``. If the text contains backticks, the
-            delimiter is one backtick longer than the longest run of backticks in it.
-        :rtype: str"""
+        :return: the text between double backticks. If the text contains backticks, the delimiter is
+            at least one backtick longer than the longest run of backticks in it.
+        :rtype: str
+
+        :Example:
+
+        >>> TextUtils.inline_code("text")
+        '``text``'
+        """
         # CommonMark closes a code span at the first backtick run as long as the opening one, so the
         # delimiter must be longer than any run in the text. A leading or trailing backtick needs a space.
         fence = "`" * max(2, TextUtils._longest_backtick_run(text) + 1)
@@ -134,7 +146,7 @@ class TextUtils:
         """This method allows to insert a peace of code.
 
         :param code: code string.
-        :type code:str
+        :type code: str
         :param language: code language: python. c++, c#...
         :type language: str
         :return: markdown style. If the code contains backticks, the fence is one backtick longer
@@ -215,7 +227,7 @@ class TextUtils:
         :type link: str
         :param tip:
         :type tip: str
-        return: ``link + "'" + format + "'"``
+        :return: ``link + "'" + format + "'"``
         """
         return link + " '{}'".format(tip)
 

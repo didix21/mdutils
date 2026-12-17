@@ -32,7 +32,9 @@ class Header:
     - Create Header Anchors.
 
     :Example:
+
     >>> str(Header(level=1, title='New Header', style=HeaderStyle.ATX))
+    '\\n# New Header\\n'
     """
 
     def __init__(self, level: int, title: str, style: HeaderStyle, header_id: Optional[str] = None) -> None:
@@ -124,6 +126,7 @@ class Header:
         """This method choose the style and the header level.
 
             :Examples:
+
             >>> from mdutils.tools.Header import Header
             >>> Header.choose_header(level=1, title='New Header', style='atx')
             '\\n# New Header\\n'

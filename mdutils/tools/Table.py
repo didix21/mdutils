@@ -102,6 +102,7 @@ class Table:
 
 
         :Example:
+
         >>> from mdutils.tools.Table import Table
         >>> text_list = ['List of Items', 'Description', 'Result',
         ...              'Item 1', 'Description of item 1', '10',
@@ -162,6 +163,7 @@ class Table:
         :rtype: str
 
         :Example:
+
         >>> from mdutils.tools.Table import Table
         >>> data = [['Header 1', 'Header 2'], ['Row 1 Col 1', 'Row 1 Col 2'], ['Row 2 Col 1']]
         >>> table = Table().create_table_array(data=data, text_align='center')
