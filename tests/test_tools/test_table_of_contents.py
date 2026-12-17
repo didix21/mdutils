@@ -140,3 +140,12 @@ class TestTableOfContents(TestCase):
 
         self.assertEqual(toc.create_table_of_contents(headers), "\n* [Intro](#intro)\n")
         self.assertEqual(toc.create_table_of_contents(headers), "\n* [Intro](#intro)\n")
+
+    def test_unlisted_headers_take_their_anchor_without_being_listed(self):
+        headers = [(1, "Notes", False), (2, "Setup"), (2, "Notes"), (3, "Details")]
+        expects = "\n* [Setup](#setup)\n* [Notes](#notes-1)\n\t* [Details](#details)\n"
+
+        self.assertEqual(TableOfContents().create_table_of_contents(headers, depth=2), expects)
+
+    def test_only_unlisted_headers_give_an_empty_table(self):
+        self.assertEqual(TableOfContents().create_table_of_contents([(1, "Intro", False)]), "\n")
