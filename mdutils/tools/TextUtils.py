@@ -5,6 +5,7 @@
 # This file is part of mdutils. https://github.com/didix21/mdutils
 #
 # MIT License: (C) 2020 Dídac Coll
+import re
 from enum import Enum
 from typing import Optional, Union
 
@@ -61,9 +62,16 @@ class TextUtils:
 
         :param text: a text string.
         :type text: str
-        :return: a string like this example: ``'``text``'``
+        :return: a string like this example: ``'``text``'``. If the text contains backticks, the
+            delimiter is one backtick longer than the longest run of backticks in it.
         :rtype: str"""
-        return "``" + text + "``"
+        # CommonMark closes a code span at the first backtick run as long as the opening one, so the
+        # delimiter must be longer than any run in the text. A leading or trailing backtick needs a space.
+        fence = "`" * max(2, TextUtils._longest_backtick_run(text) + 1)
+        content = text
+        if content.startswith("`") or content.endswith("`"):
+            content = " " + content + " "
+        return fence + content + fence
 
     @staticmethod
     def center_text(text: str) -> str:
@@ -129,13 +137,14 @@ class TextUtils:
         :type code:str
         :param language: code language: python. c++, c#...
         :type language: str
-        :return: markdown style.
+        :return: markdown style. If the code contains backticks, the fence is one backtick longer
+            than the longest run of backticks in it.
         :rtype: str
         """
-        if language == "":
-            return "```\n" + code + "\n```"
-        else:
-            return "```" + language + "\n" + code + "\n```"
+        # The closing fence must be at least as long as the opening one, so a fence longer than any
+        # backtick run in the code keeps a "```" line inside the code from ending the block early.
+        fence = "`" * max(3, TextUtils._longest_backtick_run(code) + 1)
+        return fence + language + "\n" + code + "\n" + fence
 
     @staticmethod
     def text_format(
@@ -209,6 +218,11 @@ class TextUtils:
         return: ``link + "'" + format + "'"``
         """
         return link + " '{}'".format(tip)
+
+    @staticmethod
+    def _longest_backtick_run(text: str) -> int:
+        """Length of the longest run of consecutive backticks in ``text`` (0 if none)."""
+        return max((len(run) for run in re.findall(r"`+", text)), default=0)
 
 
 if __name__ == "__main__":
