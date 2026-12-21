@@ -22,13 +22,13 @@ The available features are:
 import warnings
 from textwrap import fill
 
-import mdutils.tools.Table
-import mdutils.tools.TableOfContents
 from mdutils.fileutils.fileutils import MarkDownFile
 from mdutils.tools.Header import Header, HeaderStyle
 from mdutils.tools.Image import Image
 from mdutils.tools.Link import Inline, Reference
 from mdutils.tools.MDList import MDCheckbox, MDList
+from mdutils.tools.Table import Table
+from mdutils.tools.TableOfContents import TableOfContents
 from mdutils.tools.TextUtils import Align, TextUtils
 
 
@@ -183,14 +183,14 @@ class MdUtils:
         if marker:
             self.table_of_contents = ""
             marker_table_of_contents = str(Header(level=1, title=table_title, style=HeaderStyle.SETEXT))
-            marker_table_of_contents += mdutils.tools.TableOfContents.TableOfContents().create_table_of_contents(
+            marker_table_of_contents += TableOfContents().create_table_of_contents(
                 self.__document_headers(table_title, marker), depth
             )
             self.file_data_text = self.place_text_using_marker(marker_table_of_contents, marker)
         else:
             marker_table_of_contents = ""
             self.table_of_contents += str(Header(level=1, title=table_title, style=HeaderStyle.SETEXT))
-            self.table_of_contents += mdutils.tools.TableOfContents.TableOfContents().create_table_of_contents(
+            self.table_of_contents += TableOfContents().create_table_of_contents(
                 self.__document_headers(table_title, marker), depth
             )
 
@@ -263,7 +263,7 @@ class MdUtils:
 
         """
 
-        new_table = mdutils.tools.Table.Table()
+        new_table = Table()
         text_table = new_table.create_table(columns, rows, text, text_align)
         if marker:
             self.file_data_text = self.place_text_using_marker(text_table, marker)
@@ -276,7 +276,7 @@ class MdUtils:
         """
         Create a table from a list of lists.
         """
-        new_table = mdutils.tools.Table.Table()
+        new_table = Table()
         text_table = new_table.create_table_array(data, text_align)
         if marker:
             self.file_data_text = self.place_text_using_marker(text_table, marker)
