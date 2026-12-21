@@ -52,6 +52,28 @@ def test_nesting(element, tags, to_html):
         assert tag in rendered
 
 
+@pytest.mark.parametrize(
+    ("element", "expected"),
+    [
+        (Bold(Bold("x")), "**x**"),
+        (Italic(Italic("x")), "*x*"),
+        (Strike(Strike("x")), "~~x~~"),
+        (Italic(Bold(Italic("x"))), "***x***"),
+        (Strike(Bold(Strike("x"))), "~~**x**~~"),
+    ],
+)
+def test_repeating_a_style_adds_nothing(element, expected):
+    assert str(element) == expected
+
+
+def test_text_ending_in_a_bang_does_not_turn_a_link_into_an_image(to_html):
+    assert to_html(f"{Text('Hi!')}{Link('x', 'u')}") == '<p>Hi!<a href="u">x</a></p>'
+
+
+def test_empty_code_renders_nothing():
+    assert str(Code("")) == ""
+
+
 def test_nested_elements_inside_an_f_string(to_html):
     line = f"{Bold('Build')} {Code('a65cb8b')} on {Italic('master')}: {Link(Bold('run'), 'https://ci.example/1')}"
     assert line == "**Build** `a65cb8b` on *master*: [**run**](https://ci.example/1)"

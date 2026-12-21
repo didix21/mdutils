@@ -21,7 +21,7 @@ __all__ = ["code_span", "escape_inline", "escape_table_cell", "link_destination"
 _ALWAYS = re.compile(r"[`*~\[\]<|]")
 
 # A backslash is only special before ASCII punctuation (an escape) or at the end of a line (a hard line break).
-_BACKSLASH = re.compile(r"\\(?=[!-/:-@\[-`{-~]|$)", re.MULTILINE)
+_BACKSLASH = re.compile(r"\\(?=[!-/:-@\[-`{-~\r\n]|\Z)")
 
 # "_" can't open or close emphasis between two letters or digits, so snake_case_names stay as they are.
 _UNDERSCORE = re.compile(r"(?<![^\W_])_|_(?![^\W_])")
@@ -29,11 +29,25 @@ _UNDERSCORE = re.compile(r"(?<![^\W_])_|_(?![^\W_])")
 # "&" only matters when it starts an entity or a numeric character reference, such as &copy; or &#169;.
 _ENTITY = re.compile(r"&(?=#?\w+;)")
 
-# Syntax that only counts at the start of a line, after up to three spaces: ATX headings, list items, blockquotes and
-# setext underlines or thematic breaks.
+# "!" at the end of the text would turn a link that follows it into an image.
+_FINAL_BANG = re.compile(r"!\Z")
+
+# Syntax that only counts at the start of a line, after up to three spaces: blockquotes, which need no space after the
+# marker, and ATX headings, list items and setext underlines or thematic breaks, which do. "*" is in _ALWAYS.
 _LINE_START = re.compile(
-    r"^( {0,3})(?:(?P<mark>#{1,6}|-+|[+*]|>|=+)(?=[ \t]|$)|(?P<number>\d{1,9})(?P<delimiter>[.)])(?=[ \t]|$))",
+    r"(?:^|(?<=\r))(?P<before> {0,3}(?:\d{1,9}(?=[.)](?:[ \t\r\n]|\Z)))?)"
+    r"(?P<mark>>|(?:#{1,6}|-+|\+|=+|(?<=\d)[.)])(?=[ \t\r\n]|\Z))",
     re.MULTILINE,
+)
+
+# Applied in order. Backslashes go first, so that the ones added by the other rules aren't escaped again.
+_INLINE_RULES = (
+    (_BACKSLASH, r"\\\\"),
+    (_ALWAYS, r"\\\g<0>"),
+    (_UNDERSCORE, r"\\_"),
+    (_ENTITY, r"\\&"),
+    (_FINAL_BANG, r"\\!"),
+    (_LINE_START, r"\g<before>\\\g<mark>"),
 )
 
 
@@ -47,20 +61,9 @@ def escape_inline(text: str) -> str:
     >>> escape_inline("# not a heading")
     '\\\\# not a heading'
     """
-    text = _BACKSLASH.sub(r"\\\\", text)
-    text = _ALWAYS.sub(r"\\\g<0>", text)
-    text = _UNDERSCORE.sub(r"\\_", text)
-    text = _ENTITY.sub(r"\\&", text)
-    return _LINE_START.sub(_escape_line_start, text)
-
-
-def _escape_line_start(match: re.Match[str]) -> str:
-    indent = match.group(1)
-    if match.group("number") is not None:
-        return f"{indent}{match.group('number')}\\{match.group('delimiter')}"
-    mark = match.group("mark")
-    # "*" is already escaped by _ALWAYS, which runs first, so it never reaches this point.
-    return f"{indent}\\{mark}"
+    for pattern, replacement in _INLINE_RULES:
+        text = pattern.sub(replacement, text)
+    return text
 
 
 def escape_table_cell(value: object) -> str:
@@ -81,7 +84,13 @@ def code_span(text: str) -> str:
     '``a`b``'
     >>> code_span("`tick`")
     '`` `tick` ``'
+
+    Markdown shows a line break in a code span as a space, so line breaks are written as spaces. Otherwise a blank line
+    would end the code span. Empty code gives an empty string, because Markdown has no empty code span.
     """
+    if not text:
+        return ""
+    text = re.sub(r"\r\n|\r|\n", " ", text)
     longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
     fence = "`" * (longest + 1)
     # CommonMark strips one space from each side when both are present, so pad text that starts or ends with a
@@ -98,10 +107,16 @@ def link_destination(url: str) -> str:
     'https://example.com/a_b'
     >>> link_destination("my file.md")
     '<my file.md>'
+
+    Backslashes and entities are escaped where Markdown would change them, and line breaks are percent-encoded because
+    a destination can't contain them.
     """
+    url = _BACKSLASH.sub(r"\\\\", url)
+    url = _ENTITY.sub(r"\\&", url)
+    url = url.replace("\r", "%0D").replace("\n", "%0A")
     if url and not re.search(r"[\s<>]", url) and _balanced_parentheses(url):
         return url
-    return "<" + re.sub(r"[<>\\]", r"\\\g<0>", url) + ">"
+    return "<" + re.sub(r"[<>]", r"\\\g<0>", url) + ">"
 
 
 def link_title(title: str) -> str:
@@ -109,8 +124,13 @@ def link_title(title: str) -> str:
 
     >>> link_title('Say "hi"')
     '"Say \\\\"hi\\\\""'
+
+    Line breaks become spaces, because a blank line would end the link.
     """
-    return '"' + re.sub(r'["\\]', r"\\\g<0>", title) + '"'
+    title = re.sub(r"[\r\n]+\s*", " ", title)
+    title = _BACKSLASH.sub(r"\\\\", title)
+    title = _ENTITY.sub(r"\\&", title)
+    return '"' + title.replace('"', r"\"") + '"'
 
 
 def _balanced_parentheses(text: str) -> bool:
