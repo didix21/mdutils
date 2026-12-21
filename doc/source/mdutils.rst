@@ -7,6 +7,7 @@ Subpackages
 .. toctree::
    :maxdepth: 4
 
+   mdutils.elements
    mdutils.fileutils
    mdutils.tools
 

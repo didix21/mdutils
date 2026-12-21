@@ -39,6 +39,8 @@ Changelog = "https://github.com/didix21/mdutils/blob/master/CHANGELOG.md"
 [dependency-groups]
 dev = [
     "build",
+    # CommonMark parser, used only by the tests to check that output renders as intended.
+    "markdown-it-py",
     "mypy",
     "pytest",
     "pytest-cov",
