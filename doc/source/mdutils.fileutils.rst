@@ -17,6 +17,3 @@ Module contents
 ---------------
 
 .. automodule:: mdutils.fileutils
-   :members:
-   :undoc-members:
-   :show-inheritance:

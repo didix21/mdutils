@@ -73,6 +73,3 @@ Module contents
 ---------------
 
 .. automodule:: mdutils.tools
-   :members:
-   :undoc-members:
-   :show-inheritance:
