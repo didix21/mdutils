@@ -6,7 +6,6 @@
 #
 # MIT License: (C) 2018 Dídac Coll
 import unicodedata
-from typing import Dict, Optional
 
 # Unicode general categories that are kept in an anchor: letters, marks, decimal and letter numbers, and
 # connector punctuation such as ``_``. Everything else is removed, except a space (turned into ``-``) and ``-``.
@@ -28,7 +27,7 @@ def _is_kept(character: str) -> bool:
     return any(first <= code_point <= last for first, last in _ALPHABETIC_SYMBOLS)
 
 
-def slugify(title: str, occurrences: Optional[Dict[str, int]] = None) -> str:
+def slugify(title: str, occurrences: dict[str, int] | None = None) -> str:
     """Return the anchor that GitHub generates for a header title.
 
     The title is lowercased, punctuation and symbols are removed (Unicode letters, digits, ``_`` and ``-`` are

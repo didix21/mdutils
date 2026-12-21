@@ -38,11 +38,7 @@ class MDListHelper:
         return md_list
 
     def _add_new_item(self, item: str, marker: str):
-        item_with_hyphen = (
-            item
-            if self._is_there_marker_in_item(item)
-            else self._add_hyphen(item, marker)
-        )
+        item_with_hyphen = item if self._is_there_marker_in_item(item) else self._add_hyphen(item, marker)
         return self._n_spaces(4 * self.n_tabs) + item_with_hyphen + "\n"
 
     @classmethod
@@ -101,18 +97,14 @@ class MDCheckbox(MDListHelper):
         """
         super().__init__()
         self.checked = " " if not checked else "x"
-        self.md_list = self._get_unordered_markdown_list(
-            items, marker=f"- [{self.checked}]"
-        )
+        self.md_list = self._get_unordered_markdown_list(items, marker=f"- [{self.checked}]")
 
     def get_md(self) -> str:
         return self.md_list
 
     def _add_new_item(self, item: str, marker: str):
         item_with_hyphen = (
-            self._add_hyphen(item[2:], "- [x]")
-            if self.__is_checked(item)
-            else self._add_hyphen(item, marker)
+            self._add_hyphen(item[2:], "- [x]") if self.__is_checked(item) else self._add_hyphen(item, marker)
         )
         return self._n_spaces(4 * self.n_tabs) + item_with_hyphen + "\n"
 

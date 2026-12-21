@@ -6,15 +6,14 @@
 #
 # MIT License: (C) 2020 Dídac Coll
 import warnings
-from typing import Optional
 
 
 class Reference:
-    def __init__(self):
-        self.references = {}
-        self._links = {}
+    def __init__(self) -> None:
+        self.references: dict[str, str] = {}
+        self._links: dict[str, str] = {}
 
-    def get_references(self) -> dict:
+    def get_references(self) -> dict[str, str]:
         """
         :return:
         :rtype: dict
@@ -34,9 +33,7 @@ class Reference:
             references_as_markdown += "[" + key + "]: " + self.references[key] + "\n"
         return "\n\n\n" + references_as_markdown
 
-    def new_link(
-        self, link: str, text: str, reference_tag: Optional[str] = None, tooltip: Optional[str] = None
-    ) -> str:
+    def new_link(self, link: str, text: str, reference_tag: str | None = None, tooltip: str | None = None) -> str:
         """
         :param link:
         :type link: str
@@ -56,7 +53,7 @@ class Reference:
         self.__update_ref(link, reference_tag, tooltip)
         return "[" + text + "][" + reference_tag + "]"
 
-    def __update_ref(self, link: str, reference_tag: str, tooltip: Optional[str] = None):
+    def __update_ref(self, link: str, reference_tag: str, tooltip: str | None = None) -> None:
         if reference_tag in self.references:
             previous_link = self._links.get(reference_tag, self.references[reference_tag])
             if previous_link != link:
@@ -75,9 +72,7 @@ class Reference:
 
         self._links[reference_tag] = link
         if tooltip is not None:
-            self.references.update(
-                {reference_tag: link + " '{}'".format(tooltip)}
-            )
+            self.references.update({reference_tag: link + f" '{tooltip}'"})
             return
 
         self.references.update({reference_tag: link})

@@ -5,18 +5,12 @@
 # This file is part of mdutils. https://github.com/didix21/mdutils
 #
 # MIT License: (C) 2020 Dídac Coll
-from typing import Optional, Union, Iterable, List
+from collections.abc import Iterable
 
 
 def escape_table_cell(value: object) -> str:
     """Keep Markdown cell content on one row and escape column separators."""
-    return (
-        str(value)
-        .replace("|", r"\|")
-        .replace("\r\n", "<br>")
-        .replace("\r", "<br>")
-        .replace("\n", "<br>")
-    )
+    return str(value).replace("|", r"\|").replace("\r\n", "<br>").replace("\r", "<br>").replace("\n", "<br>")
 
 
 class Table:
@@ -25,7 +19,7 @@ class Table:
         self.columns = 0
 
     @staticmethod
-    def _align(columns: int, text_align: Optional[Union[str, Iterable]] = None) -> str:
+    def _align(columns: int, text_align: str | Iterable | None = None) -> str:
         """This private method it's in charge of aligning text of a table.
 
         - notes: more information about `text_align`
@@ -55,9 +49,7 @@ class Table:
             text_align = [None] * columns
 
         else:
-            text_align = list(text_align)[
-                :columns
-            ]  # make a local redimensionnable copy
+            text_align = list(text_align)[:columns]  # make a local redimensionnable copy
 
         if len(text_align) < columns:
             text_align += [None] * (columns - len(text_align))
@@ -70,7 +62,7 @@ class Table:
             if ta not in ta2pat:
                 raise ValueError(
                     f"text_align's expected value: 'right', 'center', 'left' or None , "
-                    f"but in column {i+1} text_align = '{ta}'"
+                    f"but in column {i + 1} text_align = '{ta}'"
                 )
 
             column_align_string += ta2pat[ta]
@@ -81,8 +73,8 @@ class Table:
         self,
         columns: int,
         rows: int,
-        text: List[str],
-        text_align: Optional[Union[str, list]] = None,
+        text: list[str],
+        text_align: str | list | None = None,
     ):
         """This method takes a list of strings and creates a table.
 
@@ -145,7 +137,7 @@ class Table:
         else:
             raise ValueError("columns * rows is not equal to text length")
 
-    def create_table_array(self, data: List[List[str]], text_align: Optional[Union[str, list]] = None):
+    def create_table_array(self, data: list[list[str]], text_align: str | list | None = None):
         """
         Create a table from a list of lists.
 

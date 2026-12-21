@@ -6,8 +6,8 @@
 #
 # MIT License: (C) 2020 Dídac Coll
 
-from unittest import TestCase
 import warnings
+from unittest import TestCase
 
 from mdutils.tools.Link import Reference
 
@@ -17,9 +17,7 @@ class TestReference(TestCase):
         self.link = "https://github.com/didix21/mdutils"
         self.text = "mdutils library"
         self.reference_tag = "mdutils"
-        self.expected_reference_markdown = (
-            "[" + self.text + "][" + self.reference_tag + "]"
-        )
+        self.expected_reference_markdown = "[" + self.text + "][" + self.reference_tag + "]"
         self.expected_references = {self.reference_tag: self.link}
 
     def test_new_reference(self):
@@ -118,12 +116,8 @@ class TestReference(TestCase):
         for i in range(2):
             reference.new_link(references_links[i], "text", references_tags[i])
 
-        reference.new_link(
-            references_links[2], "text", references_tags[2], tooltip="my tooltip"
-        )
-        reference.new_link(
-            "https://my.link.text.com", "my link text", tooltip="my second tooltip"
-        )
+        reference.new_link(references_links[2], "text", references_tags[2], tooltip="my tooltip")
+        reference.new_link("https://my.link.text.com", "my link text", tooltip="my second tooltip")
 
         actual_reference_markdown = reference.get_references_as_markdown()
 

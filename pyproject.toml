@@ -1,33 +1,90 @@
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
 
-[tool.poetry]
+[project]
 name = "mdutils"
 version = "1.9.2"
 description = "Useful package for creating Markdown files while executing python code."
-authors = ["Didac Coll <didaccoll_93@hotmail.com>"]
-maintainers = ["Didac Coll <didaccoll_93@hotmail.com>"]
+readme = { file = "doc/source/README.rst", content-type = "text/x-rst" }
+requires-python = ">=3.11"
 license = "MIT"
-readme = "./doc/source/README.rst"
-homepage = "https://github.com/didix21/mdutils"
-repository = "https://github.com/didix21/mdutils"
-documentation = "http://mdutils.readthedocs.io"
+license-files = ["LICENSE.txt"]
+authors = [{ name = "Didac Coll", email = "didaccoll_93@hotmail.com" }]
+maintainers = [{ name = "Didac Coll", email = "didaccoll_93@hotmail.com" }]
 keywords = ["Markdown"]
-include = ["mdutils/**"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.6",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Utilities",
     "Topic :: Software Development :: Documentation",
     "Topic :: Text Processing :: Markup",
-    "License :: OSI Approved :: MIT License",
+    "Typing :: Typed",
 ]
-exclude = ["*.pyc", "*.pyo", "*.pyd", "Pyrex/*", "pyx/*", ".git/*", ".hg/*", ".bzr/*", "_darcs/*", "*.egg-info/*", ".svn/*", ".github/*", ".DS_Store", ".vscode"]
+dependencies = []
 
-[tool.poetry.dependencies]
-python = "^3.6"
+[project.urls]
+Homepage = "https://github.com/didix21/mdutils"
+Documentation = "https://mdutils.readthedocs.io"
+Source = "https://github.com/didix21/mdutils"
+Changelog = "https://github.com/didix21/mdutils/blob/master/CHANGELOG.md"
 
+[dependency-groups]
+dev = [
+    "build",
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[tool.setuptools.packages.find]
+include = ["mdutils", "mdutils.*"]
+
+[tool.setuptools.package-data]
+mdutils = ["py.typed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+# Markdown is excluded: README.md is generated from doc/source/examples.
+extend-exclude = ["doc", "source", "graphify-out", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# package __init__ modules re-export the public API
+"__init__.py" = ["F401"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["mdutils"]
+warn_redundant_casts = true
+
+# New code is fully strict. `strict` can't be set per module, so these are its flags.
+# The older modules can be added here as they are typed.
+[[tool.mypy.overrides]]
+module = ["mdutils.elements", "mdutils.elements.*", "mdutils._shared", "mdutils._shared.*"]
+check_untyped_defs = true
+disallow_any_generics = true
+disallow_incomplete_defs = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+disallow_untyped_defs = true
+extra_checks = true
+no_implicit_reexport = true
+strict_equality = true
+warn_return_any = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
