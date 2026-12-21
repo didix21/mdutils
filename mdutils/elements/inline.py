@@ -22,6 +22,7 @@ Plain strings are Markdown and are used as they are. Wrap text you don't control
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import ClassVar
 
 from mdutils._shared.escaping import code_span, escape_inline, link_destination, link_title
 
@@ -76,13 +77,12 @@ class Text(InlineElement):
         return escape_inline(str(self.value))
 
 
-def _wrap(content: InlineContent, marker: str) -> str:
-    """Wrap ``content`` in an emphasis ``marker``, keeping surrounding whitespace outside the markers.
+def _wrap(text: str, marker: str) -> str:
+    """Wrap ``text`` in an emphasis ``marker``, keeping surrounding whitespace outside the markers.
 
     CommonMark ignores a marker that is next to whitespace on its inner side, so ``** x**`` is not bold. Empty
     content renders as nothing, because ``****`` alone on a line is a thematic break.
     """
-    text = str(content)
     stripped = text.strip()
     if not stripped:
         return text
@@ -91,8 +91,32 @@ def _wrap(content: InlineContent, marker: str) -> str:
 
 
 @dataclass(frozen=True)
-class Bold(InlineElement):
+class _Emphasis(InlineElement):
+    """Base class of the elements that wrap their content in a marker."""
+
+    _marker: ClassVar[str]
+
+    content: InlineContent
+
+    def __str__(self) -> str:
+        return self._render(frozenset())
+
+    def _render(self, active: frozenset[str]) -> str:
+        """Render inside the ``active`` markers. A style that is already active adds nothing, and repeating its marker
+        would change the meaning: ``**x**`` is bold, not italic twice."""
+        if isinstance(self.content, _Emphasis):
+            text = self.content._render(active | {self._marker})
+        else:
+            text = str(self.content)
+        return text if self._marker in active else _wrap(text, self._marker)
+
+
+@dataclass(frozen=True)
+class Bold(_Emphasis):
     """Bold text.
+
+    Markdown doesn't close bold, italic or strikethrough between punctuation and a letter, so ``Bold("Note:") + "text"``
+    shows the asterisks. Put a space after the element, or keep the punctuation outside it.
 
     >>> str(Bold("important"))
     '**important**'
@@ -100,43 +124,34 @@ class Bold(InlineElement):
     '***both***'
     """
 
-    content: InlineContent
-
-    def __str__(self) -> str:
-        return _wrap(self.content, "**")
+    _marker = "**"
 
 
 @dataclass(frozen=True)
-class Italic(InlineElement):
+class Italic(_Emphasis):
     """Italic text.
 
     >>> str(Italic("emphasis"))
     '*emphasis*'
     """
 
-    content: InlineContent
-
-    def __str__(self) -> str:
-        return _wrap(self.content, "*")
+    _marker = "*"
 
 
 @dataclass(frozen=True)
-class Strike(InlineElement):
+class Strike(_Emphasis):
     """Strikethrough text (GitHub Flavored Markdown).
 
     >>> str(Strike("removed"))
     '~~removed~~'
     """
 
-    content: InlineContent
-
-    def __str__(self) -> str:
-        return _wrap(self.content, "~~")
+    _marker = "~~"
 
 
 @dataclass(frozen=True)
 class Code(InlineElement):
-    """Inline code. The code is shown exactly as given; backticks in it are handled.
+    """Inline code. The code is shown as given, with line breaks as spaces; backticks in it are handled.
 
     >>> str(Code("pip install mdutils"))
     '`pip install mdutils`'

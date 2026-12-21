@@ -1,3 +1,7 @@
+import html
+import random
+import re
+
 import pytest
 
 from mdutils._shared.escaping import code_span, escape_inline, escape_table_cell, link_destination, link_title
@@ -25,6 +29,9 @@ SYNTAX = [
     "+ item",
     "* item",
     "> quote",
+    ">quote",
+    ">",
+    "Hi!",
     "1. one",
     "1) one",
     "2024. was a year",
@@ -88,6 +95,10 @@ def test_ordinary_text_is_unchanged(text):
         ("a|b", r"a\|b"),
         ("# not a heading", r"\# not a heading"),
         ("  - indented item", r"  \- indented item"),
+        ("  >quote", r"  \>quote"),
+        ("  12) x", r"  12\) x"),
+        ("Hi!", r"Hi\!"),
+        ("Hi! there", "Hi! there"),
         ("2024. was", r"2024\. was"),
         ("&copy;", r"\&copy;"),
         ("end\\", "end\\\\"),
@@ -102,6 +113,22 @@ def test_line_start_rules_apply_to_every_line():
     assert escape_inline("a\n- b\n# c") == "a\n\\- b\n\\# c"
 
 
+@pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+def test_every_line_ending_is_recognised(newline, to_html):
+    text = newline.join(["a\\", "# b", "1. c", ">d", "-", "e"])
+    assert html.unescape(to_html(escape_inline(text))) == "<p>a\\\n# b\n1. c\n>d\n-\ne</p>"
+
+
+def test_random_text_renders_literally(to_html):
+    generator = random.Random(161)
+    for _ in range(5000):
+        text = "".join(generator.choices("ab1 _*~`[]()<>|\\&#;!-+=.:\n", k=generator.randint(1, 8))).strip()
+        # Markdown drops spaces around line breaks, and a blank line starts a new paragraph.
+        text = re.sub(r"\s*\n\s*", "\n", text)
+        if text:
+            assert html.unescape(to_html(escape_inline(text))) == f"<p>{text}</p>", repr(text)
+
+
 @pytest.mark.parametrize(
     ("code", "expected"),
     [
@@ -112,6 +139,9 @@ def test_line_start_rules_apply_to_every_line():
         ("  padded  ", "`   padded   `"),
         (" ", "` `"),
         ("*not emphasis*", "`*not emphasis*`"),
+        ("", ""),
+        ("a\nb", "`a b`"),
+        ("a\r\n\r\nb", "`a  b`"),
     ],
 )
 def test_code_span_output(code, expected):
@@ -120,8 +150,6 @@ def test_code_span_output(code, expected):
 
 @pytest.mark.parametrize("code", ["x = 1", "a`b", "a``b`c", "`tick`", "  padded  ", "*_[x]_*", "<b>&amp;</b>"])
 def test_code_span_shows_code_exactly(code, to_html):
-    import html
-
     rendered = to_html(code_span(code))
     assert rendered.startswith("<p><code>") and rendered.endswith("</code></p>")
     assert html.unescape(rendered[len("<p><code>") : -len("</code></p>")]) == code
@@ -136,24 +164,41 @@ def test_code_span_shows_code_exactly(code, to_html):
         ("a)b", "<a)b>"),
         ("a<b>", "<a\\<b\\>>"),
         ("", "<>"),
+        ("a\nb", "a%0Ab"),
     ],
 )
 def test_link_destination(url, expected):
     assert link_destination(url) == expected
 
 
-@pytest.mark.parametrize("url", ["docs/my file.md", "a)b", "a(b", "https://example.com/x_(y)"])
+@pytest.mark.parametrize(
+    "url", ["docs/my file.md", "a)b", "a(b", "https://example.com/x_(y)", "/?a=1&copy;=2", "a b&copy;"]
+)
 def test_link_destination_keeps_the_url(url, to_html):
-    import html
-
     rendered = to_html(f"[x]({link_destination(url)})")
     assert rendered.startswith('<p><a href="')
     href = html.unescape(rendered[len('<p><a href="') : rendered.index('">')])
     assert href.replace("%20", " ") == url
 
 
+@pytest.mark.parametrize("url", [r"a\_b", r"C:\_tmp\!a", r"a b\_c", "end\\", r"\<x>"])
+def test_link_destination_keeps_backslashes(url, to_html):
+    href = to_html(f"[x]({link_destination(url)})").split('"')[1]
+    assert href.replace("%5C", "\\").replace("%20", " ").replace("%3C", "<").replace("%3E", ">") == url
+
+
+@pytest.mark.parametrize("title", ["&copy;", r"a\_b", "end\\", 'Say "hi"', r"\"x"])
+def test_link_title_keeps_the_title(title, to_html):
+    rendered = to_html(f"[x](u {link_title(title)})")
+    assert html.unescape(rendered) == f'<p><a href="u" title="{title}">x</a></p>'
+
+
+def test_link_title_is_a_single_line():
+    assert link_title("a\n\n# b") == '"a # b"'
+
+
 @pytest.mark.parametrize(
-    ("title", "expected"), [("Hello", '"Hello"'), ('Say "hi"', '"Say \\"hi\\""'), ("a\\b", '"a\\\\b"')]
+    ("title", "expected"), [("Hello", '"Hello"'), ('Say "hi"', '"Say \\"hi\\""'), ("a\\b", '"a\\b"')]
 )
 def test_link_title(title, expected):
     assert link_title(title) == expected
