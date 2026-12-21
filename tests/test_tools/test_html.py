@@ -7,7 +7,8 @@
 # MIT License: (C) 2018 Dídac Coll
 
 from unittest import TestCase
-from mdutils.tools.Html import Html, SizeBadFormat, HtmlSize
+
+from mdutils.tools.Html import Html, HtmlSize, SizeBadFormat
 
 
 class TestHtml(TestCase):
@@ -22,7 +23,7 @@ class TestHtml(TestCase):
         self.assertEqual(expected_paragraph, actual_paragraph)
 
     def test_paragraph_when_align_is_not_defined(self):
-        expected_paragraph = "<p>\n    {}\n</p>".format(self.text)
+        expected_paragraph = f"<p>\n    {self.text}\n</p>"
         actual_paragraph = Html.paragraph(text=self.text)
 
         self.assertEqual(expected_paragraph, actual_paragraph)
@@ -36,35 +37,33 @@ class TestHtml(TestCase):
         self.fail()
 
     def test_image_path(self):
-        expected_image = '<img src="{}" />'.format(self.path)
+        expected_image = f'<img src="{self.path}" />'
         actual_image = Html.image(path=self.path)
 
         self.assertEqual(expected_image, actual_image)
 
     def test_image_size_width(self):
         size = "200"
-        expected_image = '<img src="{}" width="{}"/>'.format(self.path, size)
+        expected_image = f'<img src="{self.path}" width="{size}"/>'
         actual_image = Html.image(path=self.path, size=size)
 
         self.assertEqual(expected_image, actual_image)
 
     def test_image_size_height(self):
-        expected_image = '<img src="{}" height="200"/>'.format(self.path)
+        expected_image = f'<img src="{self.path}" height="200"/>'
         actual_image = Html.image(path=self.path, size="x200")
 
         self.assertEqual(expected_image, actual_image)
 
     def test_image_size_width_height(self):
         size = "200"
-        expected_image = '<img src="{}" width="{}" height="{}"/>'.format(
-            self.path, size, size
-        )
+        expected_image = f'<img src="{self.path}" width="{size}" height="{size}"/>'
         actual_image = Html.image(path=self.path, size="200x200")
 
         self.assertEqual(expected_image, actual_image)
 
     def test_image_align_center(self):
-        html_image = '<img src="{}" />'.format(self.path)
+        html_image = f'<img src="{self.path}" />'
         expected_image = '<p align="{}">\n    {}\n</p>'.format("center", html_image)
         actual_image = Html.image(path=self.path, align="center")
 
@@ -72,9 +71,7 @@ class TestHtml(TestCase):
 
     def test_image_align_center_width_height(self):
         size = "200"
-        html_image = '<img src="{}" width="{}" height="{}"/>'.format(
-            self.path, size, size
-        )
+        html_image = f'<img src="{self.path}" width="{size}" height="{size}"/>'
         expected_image = '<p align="{}">\n    {}\n</p>'.format("center", html_image)
         actual_image = Html.image(path=self.path, size="200x200", align="center")
 

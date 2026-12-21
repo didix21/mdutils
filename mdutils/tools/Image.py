@@ -6,7 +6,6 @@
 #
 # MIT License: (C) 2020 Dídac Coll
 
-from typing import Optional
 
 from mdutils.tools.Link import Inline, Reference
 
@@ -20,7 +19,7 @@ class Image:
         self.reference = reference
 
     @staticmethod
-    def new_inline_image(text: str, path: str, tooltip: Optional[str] = None) -> str:
+    def new_inline_image(text: str, path: str, tooltip: str | None = None) -> str:
         """
         :param text: Text that is going to be displayed in the markdown file as a iamge.
         :type text: str
@@ -34,7 +33,7 @@ class Image:
         return "!" + Inline.new_link(link=path, text=text, tooltip=tooltip)
 
     def new_reference_image(
-        self, text: str, path: str, reference_tag: Optional[str] = None, tooltip: Optional[str] = None
+        self, text: str, path: str, reference_tag: str | None = None, tooltip: str | None = None
     ) -> str:
         """
         :param text: Text that is going to be displayed in the markdown file as a image.
@@ -48,9 +47,7 @@ class Image:
         :return: return the image in markdown format ``'![ + text + '][' + reference_tag + ']'``.
         :rtype: str
         """
-        return "!" + self.reference.new_link(
-            link=path, text=text, reference_tag=reference_tag, tooltip=tooltip
-        )
+        return "!" + self.reference.new_link(link=path, text=text, reference_tag=reference_tag, tooltip=tooltip)
 
 
 if __name__ == "__main__":

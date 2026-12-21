@@ -6,12 +6,10 @@
 #
 # MIT License: (C) 2020 Dídac Coll
 
-from typing import Optional
-
 
 class Html:
     @staticmethod
-    def paragraph(text: str, align: Optional[str] = None) -> str:
+    def paragraph(text: str, align: str | None = None) -> str:
         """
         :param text:
         :param align: ``center`` or ``right``.
@@ -21,16 +19,15 @@ class Html:
         """
 
         if align is None:
-            return "<p>\n    {}\n</p>".format(text)
+            return f"<p>\n    {text}\n</p>"
 
-        if align is not None:
-            if align not in ["left", "center", "right"]:
-                raise KeyError
+        if align is not None and align not in ["left", "center", "right"]:
+            raise KeyError
 
-        return '<p align="{}">\n    {}\n</p>'.format(align, text)
+        return f'<p align="{align}">\n    {text}\n</p>'
 
     @classmethod
-    def image(cls, path: str, size: Optional[str] = None, align: Optional[str] = None) -> str:
+    def image(cls, path: str, size: str | None = None, align: str | None = None) -> str:
         """
 
         :param path:
@@ -54,19 +51,15 @@ class Html:
         """
 
         if align:
-            return cls.paragraph(
-                text=cls.__html_image(path=path, size=size), align=align
-            )
+            return cls.paragraph(text=cls.__html_image(path=path, size=size), align=align)
 
         return cls.__html_image(path=path, size=size)
 
     @classmethod
-    def __html_image(cls, path: str, size: Optional[str] = None):
+    def __html_image(cls, path: str, size: str | None = None):
         if size:
-            return '<img src="{}" {}/>'.format(
-                path, HtmlSize.size_to_width_and_height(size=size)
-            )
-        return '<img src="{}" />'.format(path)
+            return f'<img src="{path}" {HtmlSize.size_to_width_and_height(size=size)}/>'
+        return f'<img src="{path}" />'
 
 
 class HtmlSize:
@@ -85,11 +78,8 @@ class HtmlSize:
 
         width_height = size.split("x")
 
-        if len(width_height) == 2:
-            if width_height[0].isdigit() and width_height[1].isdigit():
-                return "{} {}".format(
-                    cls.__get_width(width_height[0]), cls.__get_height(width_height[1])
-                )
+        if len(width_height) == 2 and width_height[0].isdigit() and width_height[1].isdigit():
+            return f"{cls.__get_width(width_height[0])} {cls.__get_height(width_height[1])}"
 
         raise SizeBadFormat(size)
 
@@ -100,11 +90,11 @@ class HtmlSize:
 
     @classmethod
     def __get_width(cls, size: str) -> str:
-        return 'width="{}"'.format(int(size))
+        return f'width="{int(size)}"'
 
     @classmethod
     def __get_height(cls, size: str):
-        return 'height="{}"'.format(int(size))
+        return f'height="{int(size)}"'
 
 
 class SizeBadFormat(Exception):
@@ -113,9 +103,7 @@ class SizeBadFormat(Exception):
     def __init__(self, message):
         Exception.__init__(
             self,
-            "Unexpected format: {}. Expected: '<int>', 'x<int>' or '<int>x<int>'".format(
-                message
-            ),
+            f"Unexpected format: {message}. Expected: '<int>', 'x<int>' or '<int>x<int>'",
         )
 
     pass

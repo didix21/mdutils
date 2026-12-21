@@ -5,10 +5,9 @@
 # This file is part of mdutils. https://github.com/didix21/mdutils
 #
 # MIT License: (C) 2018 Dídac Coll
-from typing import Optional
 
 
-class MarkDownFile(object):
+class MarkDownFile:
     """MarkDownFile class creates a new file of MarkDown extension.
 
     Features available are:
@@ -16,7 +15,7 @@ class MarkDownFile(object):
         - Rewrite a file with new data.
         - Write at the end of the file."""
 
-    def __init__(self, name="", dirname: Optional[str] = None):
+    def __init__(self, name="", dirname: str | None = None):
         """Creates a markdown file, if name is not empty.
         :param str name: provide the file name or a path joinly with the file name. For example: `./my-path/my-file.md`.
         :param str dirname: use dirname if you want to provide the path separately from the name.
@@ -24,14 +23,13 @@ class MarkDownFile(object):
         if name:
             self.dirname = dirname
             self.file_name = self._get_file_name(name, dirname)
-            self.file = open(f"{self.file_name}", "w+", encoding="UTF-8")
-            self.file.close()
+            # Creates or empties the file. ``self.file`` stays set, closed, as before.
+            with open(f"{self.file_name}", "w+", encoding="UTF-8") as self.file:
+                pass
 
-    def _get_file_name(self, name: str, dirname: Optional[str] = None) -> str:
+    def _get_file_name(self, name: str, dirname: str | None = None) -> str:
         if dirname:
-            return (
-                f"{dirname}/{name}" if name.endswith(".md") else f"{dirname}/{name}.md"
-            )
+            return f"{dirname}/{name}" if name.endswith(".md") else f"{dirname}/{name}.md"
 
         return name if name.endswith(".md") else f"{name}.md"
 
@@ -59,7 +57,7 @@ class MarkDownFile(object):
 
         :param str data: is a string containing all the data that is written in the markdown file.
         """
-        with open(f"{self.file_name}", "r", encoding="utf-8", newline="") as self.file:
+        with open(f"{self.file_name}", encoding="utf-8", newline="") as self.file:
             first_line = self.file.readline()
             second_line = self.file.readline()
             rest = self.file.read()
@@ -92,7 +90,7 @@ class MarkDownFile(object):
         if file_name.find(".md") == -1:
             file_name += ".md"
 
-        with open(file_name, "r", encoding="utf-8") as file:
+        with open(file_name, encoding="utf-8") as file:
             file_data = file.read()
 
         return file_data

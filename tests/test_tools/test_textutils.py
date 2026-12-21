@@ -7,6 +7,7 @@
 # MIT License: (C) 2018 Dídac Coll
 
 from unittest import TestCase
+
 from mdutils.tools.TextUtils import Align, TextUtils
 
 __author__ = "didix21"
@@ -36,9 +37,7 @@ class TestTextUtils(TestCase):
 
     def test_center_text(self):
         expects = "<center>Text Center Alignment Example</center>"
-        self.assertEqual(
-            expects, TextUtils.center_text("Text Center Alignment Example")
-        )
+        self.assertEqual(expects, TextUtils.center_text("Text Center Alignment Example"))
 
     def test_text_color(self):
         expects = '<font color="red">Red Color Example</font>'
@@ -80,18 +79,14 @@ class TestTextUtils(TestCase):
         text_color_center_cbi = TextUtils.italics(text_color_center_cb)
 
         expects = text_color_center_cbi
-        actual = TextUtils.text_format(
-            text, bold_italics_code="bci", color="red", align="center"
-        )
+        actual = TextUtils.text_format(text, bold_italics_code="bci", color="red", align="center")
 
         self.assertEqual(expects, actual)
 
     def test_add_tooltip(self):
         expects = "https://link.com 'tooltip'"
 
-        self.assertEqual(
-            expects, TextUtils.add_tooltip(link="https://link.com", tip="tooltip")
-        )
+        self.assertEqual(expects, TextUtils.add_tooltip(link="https://link.com", tip="tooltip"))
 
     def test_align_block(self):
         for align in ("left", "center", "right"):

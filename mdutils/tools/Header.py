@@ -1,17 +1,16 @@
-from enum import Enum, auto
 import warnings
-from typing import Optional
+from enum import Enum, auto
 
 from mdutils._shared.anchors import slugify
 
 
 class AtxHeaderLevel(Enum):
-    TITLE = auto()          # H1 - Main title (largest and most important)
-    HEADING = auto()        # H2 - Section headings
-    SUBHEADING = auto()     # H3 - Subsection headings
+    TITLE = auto()  # H1 - Main title (largest and most important)
+    HEADING = auto()  # H2 - Section headings
+    SUBHEADING = auto()  # H3 - Subsection headings
     SUBSUBHEADING = auto()  # H4 - Smaller subsection headings
-    MINORHEADING = auto()   # H5 - Even smaller headings
-    LEASTHEADING = auto()   # H6 - The smallest heading level
+    MINORHEADING = auto()  # H5 - Even smaller headings
+    LEASTHEADING = auto()  # H6 - The smallest heading level
 
 
 class SetextHeaderLevel(Enum):
@@ -37,7 +36,7 @@ class Header:
     '\\n# New Header\\n'
     """
 
-    def __init__(self, level: int, title: str, style: HeaderStyle, header_id: Optional[str] = None) -> None:
+    def __init__(self, level: int, title: str, style: HeaderStyle, header_id: str | None = None) -> None:
         """Choose and return the header based on the given level, style, and title.
 
         :param level: HeaderLevel enum member, e.g., TITLE, HEADING, SUBHEADING, etc.
@@ -55,7 +54,7 @@ class Header:
         return self._new(self.level, self.title, self.style, self.header_id)
 
     @staticmethod
-    def atx(level: AtxHeaderLevel, title: str, header_id: Optional[str] = None) -> str:
+    def atx(level: AtxHeaderLevel, title: str, header_id: str | None = None) -> str:
         """Return an atx-style header.
 
         :param title: Text title.
@@ -74,15 +73,12 @@ class Header:
         :param level: HeaderLevel enum member, e.g., TITLE, HEADING.
         :return: a setext-style header string
         """
-        if level == SetextHeaderLevel.TITLE:
-            separator = "="
-        else:
-            separator = "-"
+        separator = "=" if level == SetextHeaderLevel.TITLE else "-"
 
         return "\n" + title + "\n" + separator * len(title) + "\n"
 
     @staticmethod
-    def header_anchor(text: str, link: Optional[str] = None) -> str:
+    def header_anchor(text: str, link: str | None = None) -> str:
         """Create an internal link to a defined header level in the markdown file.
 
         :param text: Displayed text for the link.
@@ -119,9 +115,7 @@ class Header:
         return "[" + text + "](" + link + ")"
 
     @staticmethod
-    def choose_header(
-        level: int, title: str, style: str = "atx", header_id: str = ""
-    ) -> str:
+    def choose_header(level: int, title: str, style: str = "atx", header_id: str = "") -> str:
         # noinspection SpellCheckingInspection
         """This method choose the style and the header level.
 
@@ -148,9 +142,7 @@ class Header:
         )
         return str(Header(level, title, HeaderStyle[style.upper()], header_id))
 
-    def _new(
-        self, level: int, title: str, style: HeaderStyle = HeaderStyle.ATX, header_id: Optional[str] = None
-    ) -> str:
+    def _new(self, level: int, title: str, style: HeaderStyle = HeaderStyle.ATX, header_id: str | None = None) -> str:
         if style == HeaderStyle.ATX:
             return Header.atx(AtxHeaderLevel(level), title, header_id)
         elif style == HeaderStyle.SETEXT:
@@ -159,7 +151,7 @@ class Header:
             raise ValueError("style's expected value: 'HeaderStyle.ATX' or 'HeaderStyle.SETEXT'")
 
     @staticmethod
-    def _get_header_id(header_id: Optional[str] = None) -> str:
+    def _get_header_id(header_id: str | None = None) -> str:
         if header_id:
             return " {#" + header_id + "}"
         return ""

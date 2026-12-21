@@ -7,6 +7,7 @@
 # MIT License: (C) 2018 Dídac Coll
 
 from unittest import TestCase
+
 from mdutils.tools.TableOfContents import TableOfContents
 
 __author__ = "didix21"
@@ -40,33 +41,25 @@ class TestTableOfContents(TestCase):
         array_of_contents = ["My header: 1"]
         expects = "\n* [My header: 1](#my-header-1)\n"
 
-        self.assertEqual(
-            TableOfContents().create_table_of_contents(array_of_contents), expects
-        )
+        self.assertEqual(TableOfContents().create_table_of_contents(array_of_contents), expects)
 
     def test_table_of_contents_with_dot(self):
         array_of_contents = ["My.header 1.1"]
         expects = "\n* [My.header 1.1](#myheader-11)\n"
 
-        self.assertEqual(
-            TableOfContents().create_table_of_contents(array_of_contents), expects
-        )
+        self.assertEqual(TableOfContents().create_table_of_contents(array_of_contents), expects)
 
     def test_table_of_contents_with_back_slash(self):
         array_of_contents = [r"My\header 1"]
         expects = "\n* [My\\header 1](#myheader-1)\n"
 
-        self.assertEqual(
-            TableOfContents().create_table_of_contents(array_of_contents), expects
-        )
+        self.assertEqual(TableOfContents().create_table_of_contents(array_of_contents), expects)
 
     def test_table_of_contents_with_hyphen(self):
         array_of_contents = ["My-header-1 pop"]
         expects = "\n* [My-header-1 pop](#my-header-1-pop)\n"
 
-        self.assertEqual(
-            TableOfContents().create_table_of_contents(array_of_contents), expects
-        )
+        self.assertEqual(TableOfContents().create_table_of_contents(array_of_contents), expects)
 
     def test_headers_with_levels_match_nested_format(self):
         headers = [
@@ -93,9 +86,7 @@ class TestTableOfContents(TestCase):
         headers = [(1, "A"), (3, "C"), (2, "B")]
         expects = "\n* [A](#a)\n\t* [C](#c)\n\t* [B](#b)\n"
 
-        self.assertEqual(
-            TableOfContents().create_table_of_contents(headers, depth=3), expects
-        )
+        self.assertEqual(TableOfContents().create_table_of_contents(headers, depth=3), expects)
 
     def test_depth_counts_from_shallowest_header(self):
         headers = [(2, "Install"), (3, "Pip"), (4, "Wheel"), (2, "Usage")]
@@ -117,14 +108,9 @@ class TestTableOfContents(TestCase):
 
     def test_nested_list_anchors_number_duplicates(self):
         array_of_contents = ["Install", ["Notes", []], "Usage", ["Notes", []]]
-        expects = (
-            "\n* [Install](#install)\n\t* [Notes](#notes)\n"
-            "* [Usage](#usage)\n\t* [Notes](#notes-1)\n"
-        )
+        expects = "\n* [Install](#install)\n\t* [Notes](#notes)\n* [Usage](#usage)\n\t* [Notes](#notes-1)\n"
 
-        self.assertEqual(
-            TableOfContents().create_table_of_contents(array_of_contents, depth=2), expects
-        )
+        self.assertEqual(TableOfContents().create_table_of_contents(array_of_contents, depth=2), expects)
 
     def test_headers_below_depth_still_take_their_anchor(self):
         headers = [(1, "Setup"), (2, "Notes"), (1, "Notes")]

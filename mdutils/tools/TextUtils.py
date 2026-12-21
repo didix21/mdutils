@@ -10,7 +10,7 @@ from enum import Enum
 from typing import Optional, Union
 
 
-class Align(str, Enum):
+class Align(str, Enum):  # noqa: UP042 - StrEnum changes str(Align.CENTER), which is public behavior
     """Text alignment. Plain strings such as ``'center'`` are accepted wherever an ``Align`` is."""
 
     LEFT = "left"
@@ -96,7 +96,7 @@ class TextUtils:
         return "<center>" + text + "</center>"
 
     @staticmethod
-    def align_block(text: str, align: Union[str, Align]) -> str:
+    def align_block(text: str, align: str | Align) -> str:
         """Align a block of Markdown (paragraph, table, list...) with an HTML ``div``.
 
         The blank lines inside the ``div`` let Markdown renderers keep parsing the content as Markdown.
@@ -159,9 +159,7 @@ class TextUtils:
         return fence + language + "\n" + code + "\n" + fence
 
     @staticmethod
-    def text_format(
-        text: str, bold_italics_code: str = "", color: str = "black", align: Union[str, Align] = ""
-    ) -> str:
+    def text_format(text: str, bold_italics_code: str = "", color: str = "black", align: str | Align = "") -> str:
         """Text format helps to write multiple text format such as bold, italics and color.
 
         :param text: it is a string in which will be added the mew format
@@ -185,17 +183,11 @@ class TextUtils:
         resolved_align = Align.from_value(align)
         new_text_format = text
         if bold_italics_code:
-            if (
-                ("c" in bold_italics_code)
-                or ("b" in bold_italics_code)
-                or ("i" in bold_italics_code)
-            ):
+            if ("c" in bold_italics_code) or ("b" in bold_italics_code) or ("i" in bold_italics_code):
                 if "c" in bold_italics_code:
                     new_text_format = TextUtils.inline_code(new_text_format)
             else:
-                raise ValueError(
-                    "unexpected bold_italics_code value, options available: 'b', 'c' or 'i'."
-                )
+                raise ValueError("unexpected bold_italics_code value, options available: 'b', 'c' or 'i'.")
 
         if color != "black":
             new_text_format = TextUtils.text_color(new_text_format, color)
@@ -204,19 +196,13 @@ class TextUtils:
             new_text_format = TextUtils.center_text(new_text_format)
 
         if bold_italics_code:
-            if (
-                ("c" in bold_italics_code)
-                or ("b" in bold_italics_code)
-                or ("i" in bold_italics_code)
-            ):
+            if ("c" in bold_italics_code) or ("b" in bold_italics_code) or ("i" in bold_italics_code):
                 if "b" in bold_italics_code:
                     new_text_format = TextUtils.bold(new_text_format)
                 if "i" in bold_italics_code:
                     new_text_format = TextUtils.italics(new_text_format)
             else:
-                raise ValueError(
-                    "unexpected bold_italics_code value, options available: 'b', 'c' or 'i'."
-                )
+                raise ValueError("unexpected bold_italics_code value, options available: 'b', 'c' or 'i'.")
 
         return new_text_format
 
@@ -229,7 +215,7 @@ class TextUtils:
         :type tip: str
         :return: ``link + "'" + format + "'"``
         """
-        return link + " '{}'".format(tip)
+        return link + f" '{tip}'"
 
     @staticmethod
     def _longest_backtick_run(text: str) -> int:

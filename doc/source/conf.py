@@ -14,6 +14,8 @@
 #
 import os
 import sys
+import tomllib
+
 sys.path.insert(0, os.path.abspath('../..'))
 
 
@@ -25,8 +27,9 @@ author = 'Dídac Coll'
 
 # The short X.Y version
 version = ''
-# The full version, including alpha/beta/rc tags
-release = '1.9.2'
+# The full version, including alpha/beta/rc tags. It is set only in pyproject.toml.
+with open(os.path.join(os.path.dirname(__file__), '..', '..', 'pyproject.toml'), 'rb') as pyproject:
+    release = tomllib.load(pyproject)['project']['version']
 
 
 # -- General configuration ---------------------------------------------------

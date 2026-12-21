@@ -7,12 +7,12 @@
 # MIT License: (C) 2018 Dídac Coll
 
 from unittest import TestCase
-from mdutils.tools.Header import Header, AtxHeaderLevel, SetextHeaderLevel, HeaderStyle
+
+from mdutils.tools.Header import AtxHeaderLevel, Header, HeaderStyle, SetextHeaderLevel
 from mdutils.tools.TableOfContents import TableOfContents
 
 
 class TestHeader(TestCase):
-
     def test_atx_without_header_id(self):
         title = "Text Title Atx"
 

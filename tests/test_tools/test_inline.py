@@ -7,6 +7,7 @@
 # MIT License: (C) 2020 Dídac Coll
 
 from unittest import TestCase
+
 from mdutils.tools.Link import Inline
 
 
@@ -38,19 +39,13 @@ class TestLink(TestCase):
         self.fail()
 
     def test_link_tooltip(self):
-        expected_link = (
-            "[" + self.text + "](" + self.link + " '{}'".format(self.tooltip) + ")"
-        )
-        actual_link = Inline.new_link(
-            link=self.link, text=self.text, tooltip=self.tooltip
-        )
+        expected_link = "[" + self.text + "](" + self.link + f" '{self.tooltip}'" + ")"
+        actual_link = Inline.new_link(link=self.link, text=self.text, tooltip=self.tooltip)
 
         self.assertEqual(expected_link, actual_link)
 
     def test_link_without_text_tooltip(self):
-        expected_link = (
-            "[" + self.link + "](" + self.link + " '{}'".format(self.tooltip) + ")"
-        )
+        expected_link = "[" + self.link + "](" + self.link + f" '{self.tooltip}'" + ")"
         actual_link = Inline.new_link(link=self.link, tooltip=self.tooltip)
 
         self.assertEqual(expected_link, actual_link)

@@ -6,15 +6,15 @@
 #
 # MIT License: (C) 2018 Dídac Coll
 
-import warnings
-from unittest import TestCase
-from mdutils.mdutils import MdUtils
-from mdutils.tools.TextUtils import Align
-from mdutils.fileutils import MarkDownFile
-
-from pathlib import Path
 import os
 import re
+import warnings
+from pathlib import Path
+from unittest import TestCase
+
+from mdutils.fileutils import MarkDownFile
+from mdutils.mdutils import MdUtils
+from mdutils.tools.TextUtils import Align
 
 
 class TestMdUtils(TestCase):
@@ -205,9 +205,7 @@ class TestMdUtils(TestCase):
                     header_id="header5",
                 )
             else:
-                string_headers += md_file.new_header(
-                    level=(x + 1), title="Header " + str(x), style="atx"
-                )
+                string_headers += md_file.new_header(level=(x + 1), title="Header " + str(x), style="atx")
 
         self.assertEqual(string_headers, string_headers_expected)
         md_file.create_md_file()
@@ -224,9 +222,7 @@ class TestMdUtils(TestCase):
             "Header 2.2",
             "Header 2.3",
         ]
-        table_of_content_title = MdUtils(file_name="").new_header(
-            level=1, title="Index", style="setext"
-        )
+        table_of_content_title = MdUtils(file_name="").new_header(level=1, title="Index", style="setext")
         md_file.new_header(level=1, title=list_headers[0])
         md_file.new_header(level=2, title=list_headers[1])
         md_file.new_header(level=1, title=list_headers[2])
@@ -234,9 +230,7 @@ class TestMdUtils(TestCase):
         md_file.new_header(level=2, title=list_headers[4])
 
         # Testing Depth 1
-        table_of_contents_result = md_file.new_table_of_contents(
-            table_title="Index", depth=1
-        )
+        table_of_contents_result = md_file.new_table_of_contents(table_title="Index", depth=1)
         table_of_content_expected = (
             table_of_content_title
             + "\n* ["
@@ -273,18 +267,14 @@ class TestMdUtils(TestCase):
             "Header 2.2",
             "Header 2.3",
         ]
-        table_of_content_title = MdUtils(file_name="").new_header(
-            level=1, title="Index", style="setext"
-        )
+        table_of_content_title = MdUtils(file_name="").new_header(level=1, title="Index", style="setext")
         md_file.new_header(level=1, title=list_headers[0])
         md_file.new_header(level=2, title=list_headers[1])
         md_file.new_header(level=1, title=list_headers[2])
         md_file.new_header(level=2, title=list_headers[3])
         md_file.new_header(level=2, title=list_headers[4])
 
-        table_of_contents_result = md_file.new_table_of_contents(
-            table_title="Index", depth=2
-        )
+        table_of_contents_result = md_file.new_table_of_contents(table_title="Index", depth=2)
         table_of_content_expected = table_of_content_title
         for x in range(len(list_headers)):
             if x in (0, 2):
@@ -292,9 +282,7 @@ class TestMdUtils(TestCase):
                     "\n* ["
                     + list_headers[x]
                     + "](#"
-                    + re.sub(
-                        r"[^a-z0-9_\-]", "", list_headers[x].lower().replace(" ", "-")
-                    )
+                    + re.sub(r"[^a-z0-9_\-]", "", list_headers[x].lower().replace(" ", "-"))
                     + ")"
                 )
             else:
@@ -302,9 +290,7 @@ class TestMdUtils(TestCase):
                     "\n\t* ["
                     + list_headers[x]
                     + "](#"
-                    + re.sub(
-                        r"[^a-z0-9_\-]", "", list_headers[x].lower().replace(" ", "-")
-                    )
+                    + re.sub(r"[^a-z0-9_\-]", "", list_headers[x].lower().replace(" ", "-"))
                     + ")"
                 )
         table_of_content_expected += "\n"
@@ -362,12 +348,8 @@ class TestMdUtils(TestCase):
 
     def test_new_paragraph(self):
         md_file = MdUtils(file_name="Test_file", title="")
-        created_value = md_file.new_paragraph(
-            "This is a new paragraph created using new_paragraph method."
-        )
-        expected_value = (
-            "\n\nThis is a new paragraph created using new_paragraph method."
-        )
+        created_value = md_file.new_paragraph("This is a new paragraph created using new_paragraph method.")
+        expected_value = "\n\nThis is a new paragraph created using new_paragraph method."
         self.assertEqual(created_value, expected_value)
 
     def test_new_paragraph_align_table(self):
@@ -381,12 +363,8 @@ class TestMdUtils(TestCase):
 
     def test_new_paragraph_align_with_format(self):
         md_file = MdUtils(file_name="Test_file", title="")
-        created_value = md_file.new_paragraph(
-            "Some text", bold_italics_code="b", color="red", align="right"
-        )
-        expected_value = (
-            '\n\n<div align="right">\n\n**<font color="red">Some text</font>**\n\n</div>'
-        )
+        created_value = md_file.new_paragraph("Some text", bold_italics_code="b", color="red", align="right")
+        expected_value = '\n\n<div align="right">\n\n**<font color="red">Some text</font>**\n\n</div>'
         self.assertEqual(created_value, expected_value)
 
     def test_new_paragraph_align_with_enum(self):
@@ -402,9 +380,7 @@ class TestMdUtils(TestCase):
 
     def test_new_line(self):
         md_file = MdUtils(file_name="Test_file", title="")
-        created_value = md_file.new_line(
-            "This is a new line created using new_line method."
-        )
+        created_value = md_file.new_line("This is a new line created using new_line method.")
         expected_value = "\nThis is a new line created using new_line method."
         self.assertEqual(created_value, expected_value)
 
@@ -414,9 +390,7 @@ class TestMdUtils(TestCase):
             "This is a new line created using new_line method with wrapping.",
             wrap_width=25,
         )
-        expected_value = (
-            "\nThis is a new line \ncreated using new_line \nmethod with wrapping."
-        )
+        expected_value = "\nThis is a new line \ncreated using new_line \nmethod with wrapping."
         self.assertEqual(created_value, expected_value)
 
     def test_insert_code(self):
@@ -437,9 +411,7 @@ class TestMdUtils(TestCase):
 
     def test_new_inline_link(self):
         md_file = MdUtils(file_name="Test_file", title="")
-        created_value = md_file.new_inline_link(
-            link="https://github.com/didix21/mdutils", text="mdutils library"
-        )
+        created_value = md_file.new_inline_link(link="https://github.com/didix21/mdutils", text="mdutils library")
         expected_value = "[mdutils library](https://github.com/didix21/mdutils)"
         self.assertEqual(expected_value, created_value)
 
@@ -467,9 +439,7 @@ class TestMdUtils(TestCase):
         link = "https://github.com/didix21/mdutils"
         md_file = MdUtils(file_name="Test_file", title="")
         created_value = md_file.new_inline_link(link=link, text=link)
-        expected_value = (
-            "[https://github.com/didix21/mdutils](https://github.com/didix21/mdutils)"
-        )
+        expected_value = "[https://github.com/didix21/mdutils](https://github.com/didix21/mdutils)"
 
         self.assertEqual(expected_value, created_value)
 
@@ -571,9 +541,7 @@ class TestMdUtils(TestCase):
         md_file = MdUtils(file_name="Test_file", title="")
         text = "mdutils library"
         try:
-            md_file.new_reference_link(
-                link="https://github.com/didix21/mdutils", text=text, align="center"
-            )
+            md_file.new_reference_link(link="https://github.com/didix21/mdutils", text=text, align="center")
         except TypeError:
             return
 
@@ -582,15 +550,11 @@ class TestMdUtils(TestCase):
     def test_new_reference_link_reusing_tag_for_different_link_warns(self):
         md_file = MdUtils(file_name="Test_file", title="")
         link = "https://github.com/didix21/mdutils"
-        md_file.new_reference_link(
-            link=link, text="first", reference_tag="mdutils"
-        )
+        md_file.new_reference_link(link=link, text="first", reference_tag="mdutils")
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            md_file.new_reference_link(
-                link="https://example.com", text="second", reference_tag="mdutils"
-            )
+            md_file.new_reference_link(link="https://example.com", text="second", reference_tag="mdutils")
 
         self.assertEqual(1, len(caught))
         self.assertTrue(issubclass(caught[0].category, UserWarning))
@@ -683,9 +647,7 @@ class TestMdUtils(TestCase):
     def test_new_reference_image(self):
         md_file = MdUtils(file_name="Test_file", title="")
         expected_image = "![image][reference]"
-        created_image = md_file.new_reference_image(
-            text="image", path="../image.png", reference_tag="reference"
-        )
+        created_image = md_file.new_reference_image(text="image", path="../image.png", reference_tag="reference")
 
         self.assertEqual(expected_image, created_image)
 
@@ -693,15 +655,11 @@ class TestMdUtils(TestCase):
         md_file = MdUtils(file_name="Test_file", title="")
         expected_image_1 = "![image_1][reference]"
         expected_image_2 = "![image_2]"
-        image_1 = md_file.new_reference_image(
-            text="image_1", path="../image.png", reference_tag="reference"
-        )
+        image_1 = md_file.new_reference_image(text="image_1", path="../image.png", reference_tag="reference")
         image_2 = md_file.new_reference_image(text="image_2", path="../image_2.png")
 
         expected_created_data = (
-            "{}".format(expected_image_1)
-            + "\n{}".format(expected_image_2)
-            + "\n\n"
+            f"{expected_image_1}" + f"\n{expected_image_2}" + "\n\n"
             "[image_2]: ../image_2.png\n"
             "[reference]: ../image.png\n"
         )

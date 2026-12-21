@@ -18,17 +18,18 @@ The available features are:
     * Insert Code.
     * Place text anywhere using a marker.
 """
+
+import warnings
+from textwrap import fill
+
 import mdutils.tools.Table
 import mdutils.tools.TableOfContents
 from mdutils.fileutils.fileutils import MarkDownFile
 from mdutils.tools.Header import Header, HeaderStyle
 from mdutils.tools.Image import Image
 from mdutils.tools.Link import Inline, Reference
+from mdutils.tools.MDList import MDCheckbox, MDList
 from mdutils.tools.TextUtils import Align, TextUtils
-from mdutils.tools.MDList import MDList, MDCheckbox
-from textwrap import fill
-from typing import Dict, Union, Optional, List, Tuple
-import warnings
 
 
 class MdUtils:
@@ -65,9 +66,9 @@ class MdUtils:
         self.file_data_text = ""
         # Every header added with ``new_header``, in document order, as ``(level, title, listed)``. Headers that are
         # not listed in the table of contents still take an anchor, so they are needed to number duplicates.
-        self._headers: List[Tuple[int, str, bool]] = []
+        self._headers: list[tuple[int, str, bool]] = []
         # For each marker made by ``create_marker``, how many headers had been added before it.
-        self._headers_before_marker: Dict[str, int] = {}
+        self._headers_before_marker: dict[str, int] = {}
         self.reference = Reference()
         self.image = Image(reference=self.reference)
 
@@ -94,9 +95,7 @@ class MdUtils:
             self.file_data_text,
             self.reference.get_references_as_markdown(),
         )
-        text = "\n\n".join(
-            section.strip("\n") for section in sections if section.strip("\n")
-        )
+        text = "\n\n".join(section.strip("\n") for section in sections if section.strip("\n"))
         self._warn_unreplaced_markers(text)
         return text + "\n" if text else ""
 
@@ -104,7 +103,7 @@ class MdUtils:
         for marker in self._headers_before_marker:
             if marker not in text:
                 continue
-            name = marker[len("##--["):-len("]--##")]
+            name = marker[len("##--[") : -len("]--##")]
             warnings.warn(
                 f"Marker '{name}' was never replaced, so '{marker}' is written to the markdown text. "
                 "Pass the marker to a method that takes marker=, such as write() or new_table_of_contents().",
@@ -160,14 +159,10 @@ class MdUtils:
 
         """
         self._headers.append((level, title, add_table_of_contents == "y"))
-        self.___update_file_data(
-            str(Header(level, title, HeaderStyle[style.upper()], header_id))
-        )
+        self.___update_file_data(str(Header(level, title, HeaderStyle[style.upper()], header_id)))
         return str(Header(level, title, HeaderStyle[style.upper()], header_id))
 
-    def new_table_of_contents(
-        self, table_title: str = "Table of contents", depth: int = 1, marker: str = ""
-    ) -> str:
+    def new_table_of_contents(self, table_title: str = "Table of contents", depth: int = 1, marker: str = "") -> str:
         """Table of contents can be created if Headers of 'atx' style have been defined.
 
         This method allows to create a table of contents and define a title for it. Moreover, `depth` allows user to
@@ -187,27 +182,21 @@ class MdUtils:
 
         if marker:
             self.table_of_contents = ""
-            marker_table_of_contents = str(Header(
-                level=1, title=table_title, style=HeaderStyle.SETEXT
-            ))
+            marker_table_of_contents = str(Header(level=1, title=table_title, style=HeaderStyle.SETEXT))
             marker_table_of_contents += mdutils.tools.TableOfContents.TableOfContents().create_table_of_contents(
                 self.__document_headers(table_title, marker), depth
             )
-            self.file_data_text = self.place_text_using_marker(
-                marker_table_of_contents, marker
-            )
+            self.file_data_text = self.place_text_using_marker(marker_table_of_contents, marker)
         else:
             marker_table_of_contents = ""
-            self.table_of_contents += str(Header(
-                level=1, title=table_title, style=HeaderStyle.SETEXT
-            ))
+            self.table_of_contents += str(Header(level=1, title=table_title, style=HeaderStyle.SETEXT))
             self.table_of_contents += mdutils.tools.TableOfContents.TableOfContents().create_table_of_contents(
                 self.__document_headers(table_title, marker), depth
             )
 
         return self.table_of_contents + marker_table_of_contents
 
-    def __document_headers(self, table_title: str, marker: str) -> List[Tuple[int, str, bool]]:
+    def __document_headers(self, table_title: str, marker: str) -> list[tuple[int, str, bool]]:
         """Return every header of the document in order, as ``(level, title, listed)``, for the table of contents.
 
         Besides the headers added with ``new_header``, the document title and the table of contents' own header
@@ -225,8 +214,8 @@ class MdUtils:
         self,
         columns: int,
         rows: int,
-        text: List[str],
-        text_align: Optional[Union[str, list]] = "center",
+        text: list[str],
+        text_align: str | list | None = "center",
         marker: str = "",
     ) -> str:
         """This method takes a list of strings and creates a table.
@@ -283,7 +272,7 @@ class MdUtils:
 
         return text_table
 
-    def new_table_array(self, data: List[List[str]], text_align: Optional[Union[str, list]] = None, marker: str = ""):
+    def new_table_array(self, data: list[list[str]], text_align: str | list | None = None, marker: str = ""):
         """
         Create a table from a list of lists.
         """
@@ -301,7 +290,7 @@ class MdUtils:
         text: str = "",
         bold_italics_code: str = "",
         color: str = "black",
-        align: Union[str, Align] = "",
+        align: str | Align = "",
         wrap_width: int = 0,
     ) -> str:
         """Add a new paragraph to Markdown file. The text is saved to the global variable file_data_text.
@@ -348,7 +337,7 @@ class MdUtils:
         text: str = "",
         bold_italics_code: str = "",
         color: str = "black",
-        align: Union[str, Align] = "",
+        align: str | Align = "",
         wrap_width: int = 0,
     ) -> str:
         """Add a new line to Markdown file. The text is saved to the global variable file_data_text.
@@ -379,10 +368,7 @@ class MdUtils:
             )
 
         if bold_italics_code or color != "black" or align:
-            self.___update_file_data(
-                "\n"
-                + self.textUtils.text_format(text, bold_italics_code, color, align)
-            )
+            self.___update_file_data("\n" + self.textUtils.text_format(text, bold_italics_code, color, align))
         else:
             self.___update_file_data("\n" + text)
 
@@ -393,7 +379,7 @@ class MdUtils:
         text: str = "",
         bold_italics_code: str = "",
         color: str = "black",
-        align: Union[str, Align] = "",
+        align: str | Align = "",
         marker: str = "",
         wrap_width: int = 0,
     ) -> str:
@@ -488,9 +474,9 @@ class MdUtils:
     @staticmethod
     def new_inline_link(
         link: str,
-        text: Optional[str] = None,
+        text: str | None = None,
         bold_italics_code: str = "",
-        align: Union[str, Align] = "",
+        align: str | Align = "",
     ) -> str:
         """Creates a inline link in markdown format.
 
@@ -510,15 +496,10 @@ class MdUtils:
             If param text is not provided, link param will be used instead.
 
         """
-        if text is None:
-            n_text = link
-        else:
-            n_text = text
+        n_text = link if text is None else text
 
         if bold_italics_code or align:
-            n_text = TextUtils.text_format(
-                text=n_text, bold_italics_code=bold_italics_code, align=align
-            )
+            n_text = TextUtils.text_format(text=n_text, bold_italics_code=bold_italics_code, align=align)
 
         return Inline.new_link(link=link, text=n_text)
 
@@ -526,9 +507,9 @@ class MdUtils:
         self,
         link: str,
         text: str,
-        reference_tag: Optional[str] = None,
+        reference_tag: str | None = None,
         bold_italics_code: str = "",
-        align: Union[str, Align] = "",
+        align: str | Align = "",
     ) -> str:
         """Creates a reference link in markdown format. All references will be stored at the end of the markdown file.
 
@@ -568,21 +549,15 @@ class MdUtils:
 
         if reference_tag is None:
             if bold_italics_code != "":
-                raise TypeError(
-                    "For using bold_italics_code param, reference_tag must be defined"
-                )
+                raise TypeError("For using bold_italics_code param, reference_tag must be defined")
             if align != "":
                 raise TypeError("For using align, reference_tag must be defined")
 
         n_text = text
         if bold_italics_code or align:
-            n_text = self.textUtils.text_format(
-                text=n_text, bold_italics_code=bold_italics_code, align=align
-            )
+            n_text = self.textUtils.text_format(text=n_text, bold_italics_code=bold_italics_code, align=align)
 
-        return self.reference.new_link(
-            link=link, text=n_text, reference_tag=reference_tag
-        )
+        return self.reference.new_link(link=link, text=n_text, reference_tag=reference_tag)
 
     @staticmethod
     def new_inline_image(text: str, path: str) -> str:
@@ -599,9 +574,7 @@ class MdUtils:
 
         return Image.new_inline_image(text=text, path=path)
 
-    def new_reference_image(
-        self, text: str, path: str, reference_tag: Optional[str] = None
-    ) -> str:
+    def new_reference_image(self, text: str, path: str, reference_tag: str | None = None) -> str:
         """Add reference images in a markdown file. For example ``[MyImage][my_image]``. All references will be stored
         at the end of the markdown file.
 
@@ -617,11 +590,9 @@ class MdUtils:
         .. note::
             If param reference_tag is not provided, text param will be used instead.
         """
-        return self.image.new_reference_image(
-            text=text, path=path, reference_tag=reference_tag
-        )
+        return self.image.new_reference_image(text=text, path=path, reference_tag=reference_tag)
 
-    def new_list(self, items: List[str], marked_with: str = "-") -> str:
+    def new_list(self, items: list[str], marked_with: str = "-") -> str:
         """Add unordered or ordered list in MarkDown file.
 
         :param items: Array of items for generating the list.
@@ -637,7 +608,7 @@ class MdUtils:
         self.___update_file_data(md_list)
         return md_list
 
-    def new_checkbox_list(self, items: List[str], checked: bool = False) -> str:
+    def new_checkbox_list(self, items: list[str], checked: bool = False) -> str:
         """Add checkbox list in MarkDown file.
 
         :param items: Array of items for generating the checkbox list.

@@ -5,19 +5,17 @@
 # This file is part of mdutils. https://github.com/didix21/mdutils
 #
 # MIT License: (C) 2020 Dídac Coll
-from typing import Dict, List, Optional, Tuple, Union, cast
+from typing import cast
 
 from mdutils._shared.anchors import slugify
 
 # A header in document order: ``(level, title)``, or ``(level, title, listed)`` to give headers that take an anchor
 # without being listed in the table of contents.
-HeaderEntry = Union[Tuple[int, str], Tuple[int, str, bool]]
+HeaderEntry = tuple[int, str] | tuple[int, str, bool]
 
 
 class TableOfContents:
-    def _loop_through(
-        self, elements, tab: str = "", depth: int = 1, occurrences: Optional[Dict[str, int]] = None
-    ) -> str:
+    def _loop_through(self, elements, tab: str = "", depth: int = 1, occurrences: dict[str, int] | None = None) -> str:
         """Method that go through a list of elements that contain strings and other list and return a string.
 
         The returned string is ready to be written in a markdown file in order to create a table of contents.
@@ -46,11 +44,11 @@ class TableOfContents:
         return elements_to_string
 
     @staticmethod
-    def _toc_item(title: str, tab: str, occurrences: Optional[Dict[str, int]] = None) -> str:
+    def _toc_item(title: str, tab: str, occurrences: dict[str, int] | None = None) -> str:
         anchor = slugify(title, occurrences)
         return "\n" + tab + "* [" + title + "](#" + anchor + ")"
 
-    def _render_headers(self, headers: List[HeaderEntry], depth: int) -> str:
+    def _render_headers(self, headers: list[HeaderEntry], depth: int) -> str:
         """Render a flat list of headers as a nested table of contents.
 
         Each header is nested under the closest previous header with a lower level, so skipped levels
@@ -68,8 +66,8 @@ class TableOfContents:
             return ""
 
         top_level = min(listed_levels)
-        open_levels: List[int] = []
-        occurrences: Dict[str, int] = {}
+        open_levels: list[int] = []
+        occurrences: dict[str, int] = {}
         elements_to_string = ""
         for header in headers:
             level, title = header[0], header[1]
@@ -90,9 +88,7 @@ class TableOfContents:
 
     def create_table_of_contents(
         self,
-        array_of_title_contents: Union[
-            List[str], List[Tuple[int, str]], List[Tuple[int, str, bool]], List[HeaderEntry]
-        ],
+        array_of_title_contents: list[str] | list[tuple[int, str]] | list[tuple[int, str, bool]] | list[HeaderEntry],
         depth: int = 1,
     ) -> str:
         """This method can create a table of contents using an array of the different titles. The depth can be changed.
@@ -110,22 +106,14 @@ class TableOfContents:
         """
         if depth in range(1, 7):
             table_of_contents = ""
-            if array_of_title_contents and all(
-                isinstance(item, tuple) for item in array_of_title_contents
-            ):
-                table_of_contents += self._render_headers(
-                    cast(List[HeaderEntry], array_of_title_contents), depth
-                )
+            if array_of_title_contents and all(isinstance(item, tuple) for item in array_of_title_contents):
+                table_of_contents += self._render_headers(cast(list[HeaderEntry], array_of_title_contents), depth)
             else:
-                table_of_contents += self._loop_through(
-                    array_of_title_contents, depth=depth
-                )
+                table_of_contents += self._loop_through(array_of_title_contents, depth=depth)
             table_of_contents += "\n"
             return table_of_contents
         else:
-            raise ValueError(
-                "depth's expected value: between 1 and 6, but depth = " + str(depth)
-            )
+            raise ValueError("depth's expected value: between 1 and 6, but depth = " + str(depth))
 
 
 if __name__ == "__main__":

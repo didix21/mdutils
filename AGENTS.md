@@ -40,19 +40,24 @@ that, skip them.
 - **No runtime dependencies.** The package depends only on the standard library.
   Don't add one without an issue that agrees on it.
 - **Typed public API.** The package ships `py.typed`. New and changed code needs
-  type hints that pass `mypy mdutils`.
+  type hints that pass `mypy`.
 
 ## Testing
 
-Run the same checks as CI before committing:
+Install the dev tools with `pip install --group dev` (pip 25.1 or later), then
+run the same checks as CI before committing:
 
 ```bash
-flake8 mdutils tests
-mypy mdutils
+ruff check
+ruff format --check
+mypy
 pytest --doctest-modules mdutils tests
 ```
 
-- flake8 uses a 120 character line limit (`.flake8`).
+- ruff, mypy and pytest are configured in `pyproject.toml`. The line limit is
+  120 characters. Run `ruff format` to format the code.
+- mypy is strict for `mdutils.elements` and `mdutils._shared`: new code there
+  needs complete type hints.
 - Doctests run in CI, so examples in docstrings must produce exactly the output
   they show.
 - Every bug fix needs a test that fails without the fix. Every new feature needs
@@ -76,8 +81,7 @@ Don't bypass a failing check. Fix it, or explain exactly why it is unrelated.
 
 ## Changelog and Versions
 
-Don't edit the version number (`pyproject.toml`, `setup.py`) or `CHANGELOG.md`
-by hand. The release workflow updates them from the merged PRs and their labels.
+Don't edit the version number (`pyproject.toml`) or `CHANGELOG.md` by hand. The release workflow updates them from the merged PRs and their labels.
 
 ## Branches, Commits and Pull Requests
 
