@@ -1,0 +1,192 @@
+# Python
+#
+# This module implements the inline elements of mdutils.elements.
+#
+# This file is part of mdutils. https://github.com/didix21/mdutils
+#
+# MIT License: (C) 2020 Dídac Coll
+
+"""Inline elements: text formatting, links and images that render inside a line of text.
+
+Inline elements render as Markdown text, so they work inside f-strings and can be nested:
+
+>>> from mdutils.elements import Bold, Code, Link, Text
+>>> f"{Bold('Build')} {Code('a65cb8b')} passed, see {Link('the run', 'https://ci.example/1')}."
+'**Build** `a65cb8b` passed, see [the run](https://ci.example/1).'
+
+Plain strings are Markdown and are used as they are. Wrap text you don't control in :class:`Text` to escape it:
+
+>>> f"{Bold(Text('test_*_slow'))}"
+'**test\\\\_\\\\*\\\\_slow**'
+"""
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+
+from mdutils._shared.escaping import code_span, escape_inline, link_destination, link_title
+
+__all__ = ["Bold", "Code", "Image", "InlineContent", "InlineElement", "Italic", "Link", "Strike", "Text"]
+
+
+class InlineElement(ABC):
+    """Base class of every inline element.
+
+    A subclass implements :meth:`__str__` to return its Markdown. Formatting with a format spec applies it to that
+    Markdown, as for a string, and adding an inline element to a string gives a string.
+    """
+
+    @abstractmethod
+    def __str__(self) -> str:
+        """Return the element as Markdown."""
+
+    def __format__(self, format_spec: str) -> str:
+        return format(str(self), format_spec)
+
+    def __add__(self, other: object) -> str:
+        if isinstance(other, str | InlineElement):
+            return str(self) + str(other)
+        return NotImplemented
+
+    def __radd__(self, other: object) -> str:
+        if isinstance(other, str | InlineElement):
+            return str(other) + str(self)
+        return NotImplemented
+
+
+InlineContent = str | InlineElement
+"""Inline content: a Markdown string, used as it is, or an inline element."""
+
+
+@dataclass(frozen=True)
+class Text(InlineElement):
+    """Text that renders literally: Markdown characters in it are escaped.
+
+    Use it for data you don't control, such as test names, file names or user input. Only characters that would
+    change the output are escaped, so ordinary text such as ``snake_case``, ``C#`` or ``1.9.2`` stays as it is.
+
+    >>> str(Text("a|b *c*"))
+    'a\\\\|b \\\\*c\\\\*'
+    >>> str(Text(42))
+    '42'
+    """
+
+    value: object
+
+    def __str__(self) -> str:
+        return escape_inline(str(self.value))
+
+
+def _wrap(content: InlineContent, marker: str) -> str:
+    """Wrap ``content`` in an emphasis ``marker``, keeping surrounding whitespace outside the markers.
+
+    CommonMark ignores a marker that is next to whitespace on its inner side, so ``** x**`` is not bold. Empty
+    content renders as nothing, because ``****`` alone on a line is a thematic break.
+    """
+    text = str(content)
+    stripped = text.strip()
+    if not stripped:
+        return text
+    start = text.index(stripped)
+    return f"{text[:start]}{marker}{stripped}{marker}{text[start + len(stripped) :]}"
+
+
+@dataclass(frozen=True)
+class Bold(InlineElement):
+    """Bold text.
+
+    >>> str(Bold("important"))
+    '**important**'
+    >>> str(Bold(Italic("both")))
+    '***both***'
+    """
+
+    content: InlineContent
+
+    def __str__(self) -> str:
+        return _wrap(self.content, "**")
+
+
+@dataclass(frozen=True)
+class Italic(InlineElement):
+    """Italic text.
+
+    >>> str(Italic("emphasis"))
+    '*emphasis*'
+    """
+
+    content: InlineContent
+
+    def __str__(self) -> str:
+        return _wrap(self.content, "*")
+
+
+@dataclass(frozen=True)
+class Strike(InlineElement):
+    """Strikethrough text (GitHub Flavored Markdown).
+
+    >>> str(Strike("removed"))
+    '~~removed~~'
+    """
+
+    content: InlineContent
+
+    def __str__(self) -> str:
+        return _wrap(self.content, "~~")
+
+
+@dataclass(frozen=True)
+class Code(InlineElement):
+    """Inline code. The code is shown exactly as given; backticks in it are handled.
+
+    >>> str(Code("pip install mdutils"))
+    '`pip install mdutils`'
+    >>> str(Code("a`b"))
+    '``a`b``'
+    """
+
+    code: object
+
+    def __str__(self) -> str:
+        return code_span(str(self.code))
+
+
+@dataclass(frozen=True)
+class Link(InlineElement):
+    """A link: ``text`` is what the reader sees, ``url`` where it goes.
+
+    >>> str(Link("mdutils", "https://github.com/didix21/mdutils"))
+    '[mdutils](https://github.com/didix21/mdutils)'
+    >>> str(Link(Bold("docs"), "https://mdutils.readthedocs.io", title="Read the docs"))
+    '[**docs**](https://mdutils.readthedocs.io "Read the docs")'
+    """
+
+    text: InlineContent
+    url: str
+    title: str | None = None
+
+    def __str__(self) -> str:
+        return f"[{self.text}]({_destination(self.url, self.title)})"
+
+
+@dataclass(frozen=True)
+class Image(InlineElement):
+    """An image: ``alt`` describes it for readers who can't see it, ``src`` is its path or URL.
+
+    To show an image on its own line, put it in a paragraph: ``Paragraph(Image(...))``.
+
+    >>> str(Image("Build status", "https://ci.example/badge.svg"))
+    '![Build status](https://ci.example/badge.svg)'
+    """
+
+    alt: InlineContent
+    src: str
+    title: str | None = None
+
+    def __str__(self) -> str:
+        return f"![{self.alt}]({_destination(self.src, self.title)})"
+
+
+def _destination(url: str, title: str | None) -> str:
+    if title is None:
+        return link_destination(url)
+    return f"{link_destination(url)} {link_title(title)}"

@@ -6,7 +6,7 @@ import pytest
 import mdutils
 from mdutils import Header, HeaderStyle
 
-PUBLIC_PACKAGES = ["mdutils", "mdutils.tools", "mdutils.fileutils"]
+PUBLIC_PACKAGES = ["mdutils", "mdutils.tools", "mdutils.fileutils", "mdutils.elements"]
 
 
 @pytest.mark.parametrize("package_name", PUBLIC_PACKAGES)

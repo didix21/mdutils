@@ -7,10 +7,7 @@
 # MIT License: (C) 2020 Dídac Coll
 from collections.abc import Iterable
 
-
-def escape_table_cell(value: object) -> str:
-    """Keep Markdown cell content on one row and escape column separators."""
-    return str(value).replace("|", r"\|").replace("\r\n", "<br>").replace("\r", "<br>").replace("\n", "<br>")
+from mdutils._shared.escaping import escape_table_cell
 
 
 class Table:
