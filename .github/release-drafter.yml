@@ -1,5 +1,7 @@
 name-template: 'v$RESOLVED_VERSION'
 tag-template: 'v$RESOLVED_VERSION'
+# Ignore drafts and releases of maintenance branches such as release/v1.
+filter-by-commitish: true
 categories:
   - title: '🚀 Features'
     semver-increment: 'minor'

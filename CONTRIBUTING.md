@@ -18,6 +18,15 @@ The prefix sets the PR label automatically (see `.github/labeler.yml`), and that
 Use `ci/` for CI changes, and `maintenance/` for documentation and other changes that don't affect the library's behavior.
 If a PR introduces a breaking change, add the `breakingchange` label by hand so the next release is a major version.
 
+### Maintenance branches
+
+After a new major version is released, the previous one can still get patch releases, and minor releases if needed, from a maintenance branch named `release/v<major>`, for example `release/v1`.
+
+- A maintainer creates the branch from the last release tag of that major version, only when it needs its first patch: `git switch -c release/v1 v1.9.1 && git push -u origin release/v1`. Create it only after the next major version is published, or its draft would mix with the draft of `master`. Protect it like `master`.
+- If that tag is older than the workflows that support maintenance branches, cherry-pick that change onto the new branch first.
+- Fix the bug on `master` first. Then cherry-pick the commit onto a branch created from the maintenance branch, such as `fix/GH-120-bullet-markers-v1`, and open a PR against the maintenance branch that references the same issue.
+- A maintenance branch mostly gets bug fixes, security fixes and the CI changes needed to release them. Its version is bumped from the PR labels like on `master`, so a `feature/` PR makes the next release a minor version.
+
 ## Commit messages
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
@@ -55,6 +64,8 @@ Releases are automated with GitHub Actions, and only maintainers can make them. 
 
 Every push to `master` updates a draft release with the merged PRs. The PR labels decide its version: `breakingchange` bumps the major version, `enhancement` the minor version, and anything else the patch version.
 
+Each [maintenance branch](#maintenance-branches) has its own draft, which only compares with the releases of its major version. To release a patch from one, follow the steps below on that branch instead of `master`.
+
 **Don't change the version number or `CHANGELOG.md` by hand**, the workflow does it.
 
 ### 1. Check that `master` is ready
@@ -71,9 +82,11 @@ Run the [Prepare release](https://github.com/didix21/mdutils/actions/workflows/p
 gh workflow run prepare-release.yml --ref master
 ```
 
-It runs the tests, updates the version and `CHANGELOG.md`, builds the package, attaches it to the draft release and pushes a `Bump version to vX.Y.Z` commit to `master`.
+For a maintenance branch, use `--ref release/v1`.
 
-From here until the release is published, **don't merge anything into `master`**. The tag is created from `master` when you publish, so it would include changes that aren't in the package.
+It runs the tests, updates the version and `CHANGELOG.md`, builds the package, attaches it to the branch's draft release and pushes a `Bump version to vX.Y.Z` commit to the branch. On a maintenance branch, `CHANGELOG.md` only lists that branch's PRs and the tags of its major version.
+
+From here until the release is published, **don't merge anything into that branch**. The tag is created from the branch when you publish, so it would include changes that aren't in the package.
 
 ### 3. Review the draft
 
@@ -82,7 +95,7 @@ From here until the release is published, **don't merge anything into `master`**
 
 ### 4. Publish
 
-Edit the draft release, select **Set as the latest release** and publish it. This creates the tag and starts the [Publish release to PyPI](https://github.com/didix21/mdutils/actions/workflows/publish.yml) workflow, which uploads the attached files to [PyPI](https://pypi.org/project/mdutils/).
+Edit the draft release, select **Set as the latest release** and publish it. For a release from a maintenance branch, leave **Set as the latest release** unselected, so the newest major version stays the latest release. This creates the tag and starts the [Publish release to PyPI](https://github.com/didix21/mdutils/actions/workflows/publish.yml) workflow, which uploads the attached files to [PyPI](https://pypi.org/project/mdutils/).
 
 **This can't be undone**: PyPI doesn't allow uploading the same version twice.
 

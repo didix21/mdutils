@@ -5,6 +5,8 @@ on:
 
 jobs:
   prepare-release:
+    # Releases are made from master or from a maintenance branch such as release/v1.
+    if: github.ref_name == 'master' || startsWith(github.ref_name, 'release/v')
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
@@ -12,14 +14,25 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version: '3.10'
-    - name: "Get latest release draft"
-      uses: cardinalby/git-get-release-action@v1
+    - name: "Get the release draft of ${{ github.ref_name }}"
       id: latest_prerelease
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        latest: true
-        draft: true
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        BRANCH: ${{ github.ref_name }}
+      run: |
+        release=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --slurp \
+          | jq -c '[.[][] | select(.draft and (.target_commitish | sub("^refs/heads/"; "")) == env.BRANCH)] | first // empty')
+        if [ -z "$release" ]; then
+          echo "::error::No draft release targets $BRANCH. Run the Release Drafter workflow on it first."
+          exit 1
+        fi
+        echo "id=$(jq -r .id <<<"$release")" >>"$GITHUB_OUTPUT"
+        echo "tag_name=$(jq -r .tag_name <<<"$release")" >>"$GITHUB_OUTPUT"
+
+    - name: Get the major version of the branch
+      id: branch
+      # release/v1 -> 1
+      run: echo "major=${GITHUB_REF_NAME#release/v}" >>"$GITHUB_OUTPUT"
 
     - name: Install dependencies
       run: |
@@ -43,6 +56,9 @@ jobs:
       uses: heinrichreimer/github-changelog-generator-action@v2.4
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
+        # On a maintenance branch such as release/v1, only list PRs merged into it and tags of its major version.
+        releaseBranch: ${{ github.ref_name != 'master' && github.ref_name || '' }}
+        excludeTagsRegex: ${{ github.ref_name != 'master' && format('^v(?!{0}\.)', steps.branch.outputs.major) || '' }}
 
     - name: Check commit has been updated
       run: |
@@ -77,5 +93,5 @@ jobs:
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         release_id:  ${{ steps.latest_prerelease.outputs.id }}
-        target_commitish: "refs/heads/master"
+        target_commitish: "refs/heads/${{ github.ref_name }}"
         tag_name: ${{ steps.latest_prerelease.outputs.tag_name }}
