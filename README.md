@@ -10,6 +10,7 @@ Table of Contents
     - [Writing and Reading Files](#writing-and-reading-files)
     - [Markdown](#markdown)    
 - [Installation](#installation)
+- [Agent Instructions](#agent-instructions)
 - [Markdown File Example](#markdown-file-example)
 
 Overview
@@ -65,6 +66,10 @@ Use poetry to install mdutils:
 ```bash
 $ poetry add mdutils
 ```
+
+Agent Instructions
+==================
+If you are an AI agent helping with this repository, read [`AGENTS.md`](./AGENTS.md) before making changes and read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before opening issues or PRs.
 
 Markdown File Example
 =====================
