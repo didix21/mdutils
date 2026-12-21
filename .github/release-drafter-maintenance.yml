@@ -1,0 +1,8 @@
+# Config for maintenance branches such as release/v1. The workflow sets
+# filter-by-range from the branch name (1.x), so only the releases of that major
+# version are considered.
+_extends: release-drafter.yml
+# Releases of older versions target master, so don't filter by branch.
+filter-by-commitish: false
+# A patch for an older major version must not become the latest release.
+latest: false

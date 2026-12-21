@@ -5,15 +5,26 @@ on:
   push:
     branches:
       - master
+      - 'release/v*'
 
 permissions:
   contents: read
 
 jobs:
   update_release_draft:
+    # master and each maintenance branch (release/v1, release/v2, ...) keep their own draft.
+    if: github.ref_name == 'master' || startsWith(github.ref_name, 'release/v')
     permissions:
       contents: write # create and update the draft release
       pull-requests: read # read merged PRs and their labels
     runs-on: ubuntu-latest
     steps:
+      - name: Get the version range of the branch
+        id: branch
+        # release/v1 -> 1.x
+        run: echo "range=${GITHUB_REF_NAME#release/v}.x" >>"$GITHUB_OUTPUT"
       - uses: release-drafter/release-drafter@v7
+        with:
+          config-name: ${{ github.ref_name == 'master' && 'release-drafter.yml' || 'release-drafter-maintenance.yml' }}
+          # On a maintenance branch, only consider the tags of its major version, e.g. 1.x.
+          filter-by-range: ${{ github.ref_name != 'master' && steps.branch.outputs.range || '' }}

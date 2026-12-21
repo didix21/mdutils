@@ -5,9 +5,9 @@ name: Python application
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, 'release/v*' ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, 'release/v*' ]
 
 jobs:
   build:
