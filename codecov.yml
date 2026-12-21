@@ -1,10 +1,14 @@
 coverage:
   status:
+    # Checks fail below 80% coverage, for the whole project and for the lines a PR changes.
     project:
       default:
-        target: 80%    # the required coverage value
-        threshold: 5%
+        target: 80%
     patch:
       default:
         target: 80%
-        threshold: 5%
+
+comment:
+  # The comment marks any uncovered changed line with a red cross, even when the checks pass.
+  # Post it only when project coverage drops; the checks above are the gate.
+  require_changes: "coverage_drop"
