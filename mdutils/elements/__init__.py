@@ -18,7 +18,7 @@ from mdutils.elements.context import FLAVOR, RenderContext, StateKey
 from mdutils.elements.core import Block, Container, detached
 from mdutils.elements.document import Document
 from mdutils.elements.inline import Bold, Code, Image, InlineElement, Italic, Link, Strike, Text, render_inline
-from mdutils.elements.lists import BulletList, NumberedList, TaskList
+from mdutils.elements.lists import BulletList, Item, NumberedList, TaskList
 from mdutils.elements.structure import HEADINGS, Alert, Details, Heading, Quote, Section, TableOfContents
 from mdutils.elements.table import Table
 from mdutils.elements.text import CodeBlock, Divider, Paragraph
@@ -40,6 +40,7 @@ __all__ = [
     "Image",
     "InlineElement",
     "Italic",
+    "Item",
     "Link",
     "NumberedList",
     "Paragraph",

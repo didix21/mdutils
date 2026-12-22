@@ -10,7 +10,7 @@
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import ClassVar, get_args
+from typing import get_args
 
 from mdutils.elements.context import FLAVOR, Flavor, RenderContext, Rendering
 from mdutils.elements.core import Container
@@ -36,14 +36,15 @@ class Document(Container):
     '# Report\\n\\nAll good.'
     """
 
-    _is_root: ClassVar[bool] = True
-
     title: InlineContent | None = None
     flavor: Flavor = field(default="github", kw_only=True)
 
     def __post_init__(self) -> None:
         if self.flavor not in get_args(Flavor):
             raise ValueError(f"The flavor must be one of {', '.join(get_args(Flavor))}, not {self.flavor!r}")
+
+    def fits_in(self, container: Container) -> bool:
+        return False
 
     def render(self, ctx: RenderContext | None = None) -> str:
         """Return the document as Markdown. Call it without arguments."""
