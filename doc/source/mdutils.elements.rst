@@ -31,6 +31,20 @@ Text
    :members:
    :show-inheritance:
 
+Lists
+-----
+
+.. automodule:: mdutils.elements.lists
+   :members:
+   :show-inheritance:
+
+Table
+-----
+
+.. automodule:: mdutils.elements.table
+   :members:
+   :show-inheritance:
+
 Writing your own elements
 -------------------------
 

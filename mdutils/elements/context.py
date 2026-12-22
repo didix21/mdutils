@@ -13,15 +13,21 @@ It is the contract for people who write their own elements, so it is kept small.
 
 import re
 import secrets
-from collections.abc import Callable, Iterable
-from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
+from collections.abc import Callable, Iterable, Mapping
+from typing import TYPE_CHECKING, Any, Generic, Literal, TypeVar, cast
 
 if TYPE_CHECKING:
     from mdutils.elements.core import Block
 
-__all__ = ["RenderContext", "StateKey"]
+__all__ = ["FLAVOR", "Flavor", "RenderContext", "StateKey"]
 
 T = TypeVar("T")
+
+Flavor = Literal["github", "commonmark"]
+"""Markdown flavor of a document: GitHub Flavored Markdown, or only what every CommonMark renderer supports."""
+
+# The Markdown that starts a line inside quotes and list items.
+_LINE_PREFIX = re.compile(r"(?:[ \t>]|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t]))*")
 
 
 class StateKey(Generic[T]):
@@ -46,6 +52,10 @@ class StateKey(Generic[T]):
 
     def __repr__(self) -> str:
         return f"StateKey({self.name!r})"
+
+
+FLAVOR: StateKey[Flavor] = StateKey("flavor", lambda: "github")
+"""The ``flavor`` of the document. Read it with ``ctx.state(FLAVOR)``."""
 
 
 class RenderContext:
@@ -82,7 +92,8 @@ class RenderContext:
         """Return a placeholder for text that needs the whole document, such as a table of contents.
 
         ``fill`` is called after every element has rendered, and its result takes the place of the placeholder. If it
-        returns an empty string and the placeholder is a whole block, the block is left out.
+        returns an empty string and the placeholder is a whole block, the block is left out. Inside a quote or a list
+        item, every line of the text gets the same quote marks or indentation as the placeholder.
         """
         return self._rendering.defer(fill)
 
@@ -93,9 +104,9 @@ class Rendering:
     Each rendering has its own, so elements are never changed and one document can render in several threads.
     """
 
-    def __init__(self, root: "Block") -> None:
+    def __init__(self, root: "Block", state: Mapping[StateKey[Any], Any]) -> None:
         self._path: list[Block] = [root]
-        self._state: dict[StateKey[Any], Any] = {}
+        self._state: dict[StateKey[Any], Any] = dict(state)
         self._deferred: list[tuple[Callable[[], str], tuple[Block, ...]]] = []
         self._filled: dict[int, str] = {}
         self._filling: set[int] = set()
@@ -126,18 +137,18 @@ class Rendering:
 
     def finish(self, text: str) -> str:
         """Fill the placeholders in ``text``, in a single pass over it."""
-        first, *rest = self._placeholder.split(text)
-        parts = [first] if first else []
+        # The final newline, stripped below, makes the last line end like any other.
+        first, *rest = self._placeholder.split(f"{text}\n")
+        output = _Output(first)
+        # After the first text, ``split`` alternates the index of a placeholder and the text that follows it.
         for index, following in zip(rest[::2], rest[1::2], strict=True):
             value = self._fill(int(index))
             if value:
-                parts.append(value)
-            elif following.startswith("\n\n") and (not parts or parts[-1].endswith("\n\n")):
-                # The placeholder was a whole block and is empty: drop its separator too.
-                following = following[2:]
-            if following:
-                parts.append(following)
-        return "".join(parts).strip("\n")
+                output.add_value(value)
+            else:
+                following = output.close_gap(following)
+            output.add(following)
+        return str(output).strip("\n")
 
     def _fill(self, index: int) -> str:
         if index in self._filled:
@@ -159,6 +170,81 @@ class Rendering:
         if error is not self._noted:
             self._noted = error
             error.add_note("While rendering " + " › ".join(map(_describe, path)))
+
+
+class _Output:
+    """Text of a document while its placeholders are filled, from start to end.
+
+    It keeps the last line apart, so that filling a placeholder doesn't need to read all the text before it.
+    """
+
+    def __init__(self, text: str) -> None:
+        self._parts = [text]
+        self._line = _last_line("", text)
+
+    def __str__(self) -> str:
+        return "".join(self._parts)
+
+    def add(self, text: str) -> None:
+        if text:
+            self._parts.append(text)
+            self._line = _last_line(self._line, text)
+
+    def add_value(self, value: str) -> None:
+        """Add the text of a placeholder, inside the same quotes and list items as the placeholder."""
+        self.add(_continue_lines(value, _line_prefix(self._line)))
+
+    def close_gap(self, following: str) -> str:
+        """Drop the separator of an empty placeholder if it was a whole block, and return what is left to add.
+
+        Blocks are separated by a blank line. An empty block leaves two separators, or one at the start or the end of
+        its container, and one of them has to go.
+        """
+        prefix = _line_prefix(self._line)
+        if not self._is_blank_line(prefix):
+            return following
+        separator = f"\n{prefix.rstrip()}\n{prefix}"
+        if following.startswith(separator):
+            if self._is_container_start(prefix) or self._parts[-1].endswith(separator):
+                return following[len(separator) :]
+        elif _is_container_end(following, prefix):
+            self._parts[-1] = self._parts[-1].removesuffix(separator)
+        return following
+
+    def _is_blank_line(self, prefix: str) -> bool:
+        """Whether the last line only has quote marks and indentation, without text or list markers."""
+        return self._line == prefix and not prefix.strip(" \t>")
+
+    def _is_container_start(self, prefix: str) -> bool:
+        """Whether nothing comes before the last line in its document or quote."""
+        return self._parts == [prefix] or self._parts[-1].endswith(f"\n\n{prefix}")
+
+
+def _is_container_end(following: str, prefix: str) -> bool:
+    """Whether ``following`` starts a new line, outside the quotes and list items of ``prefix``."""
+    return following.startswith("\n") and not following.startswith(f"\n{prefix}")
+
+
+def _line_prefix(line: str) -> str:
+    """Return the quote marks, list markers and indentation that ``line`` starts with."""
+    # The pattern also matches an empty string, so there is always a match.
+    return cast(re.Match[str], _LINE_PREFIX.match(line)).group()
+
+
+def _last_line(line: str, text: str) -> str:
+    """Return the last line after adding ``text`` to ``line``."""
+    _, newline, last = text.rpartition("\n")
+    return last if newline else line + text
+
+
+def _continue_lines(text: str, prefix: str) -> str:
+    """Put every line of ``text`` in the quotes and list items of its first line, which goes after ``prefix``."""
+    if not prefix or "\n" not in text:
+        return text
+    # Quote marks are repeated in every line. List markers aren't: the lines after them are indented.
+    prefix = re.sub(r"[^\s>]", " ", prefix)
+    first, *others = text.split("\n")
+    return "\n".join([first, *(prefix + line if line else prefix.rstrip() for line in others)])
 
 
 def _describe(block: "Block") -> str:

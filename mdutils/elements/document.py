@@ -8,11 +8,11 @@
 
 """The document: the outermost container, which renders everything in it."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, get_args
 
-from mdutils.elements.context import RenderContext, Rendering
+from mdutils.elements.context import FLAVOR, Flavor, RenderContext, Rendering
 from mdutils.elements.core import Container
 from mdutils.elements.inline import InlineContent
 from mdutils.elements.structure import heading
@@ -27,6 +27,8 @@ class Document(Container):
     With a title, the title is the only level 1 heading and sections start at level 2. Without one, sections start at
     level 1.
 
+    ``flavor`` is the Markdown the document is for: ``"github"``, or ``"commonmark"`` for other renderers.
+
     >>> from mdutils.elements import Paragraph
     >>> with Document(title="Report") as doc:
     ...     text = Paragraph("All good.")
@@ -37,15 +39,21 @@ class Document(Container):
     _is_root: ClassVar[bool] = True
 
     title: InlineContent | None = None
+    flavor: Flavor = field(default="github", kw_only=True)
+
+    def __post_init__(self) -> None:
+        if self.flavor not in get_args(Flavor):
+            raise ValueError(f"The flavor must be one of {', '.join(get_args(Flavor))}, not {self.flavor!r}")
 
     def render(self, ctx: RenderContext | None = None) -> str:
         """Return the document as Markdown. Call it without arguments."""
-        rendering = Rendering(self)
+        rendering = Rendering(self, {FLAVOR: self.flavor})
         ctx = RenderContext(rendering)
         if self.title is None:
             return rendering.finish(ctx.render(self.children))
         ctx = ctx.nested()
-        return rendering.finish(f"{heading(self.title, ctx)}\n\n{ctx.render(self.children)}")
+        title = heading(self, self.title, ctx, toc=False)
+        return rendering.finish(f"{title}\n\n{ctx.render(self.children)}")
 
     def __str__(self) -> str:
         return self.render()

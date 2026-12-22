@@ -9,12 +9,14 @@
 """Blocks of text."""
 
 import inspect
+import re
+import textwrap
 
 from mdutils.elements.context import RenderContext
 from mdutils.elements.core import Block
 from mdutils.elements.inline import InlineContent, InlineElement, render_inline
 
-__all__ = ["Paragraph"]
+__all__ = ["CodeBlock", "Divider", "Paragraph"]
 
 
 class Paragraph(Block):
@@ -65,3 +67,53 @@ class Paragraph(Block):
         if len(self.parts) == 1 and isinstance(self.parts[0], str):
             return inspect.cleandoc(self.parts[0])
         return "".join(render_inline(part, ctx) for part in self.parts)
+
+
+class CodeBlock(Block):
+    """A block of code, shown exactly as given. ``language`` turns on syntax highlighting.
+
+    When the code starts with a line break, as triple-quoted strings usually do, its indentation and the line breaks
+    around it are removed. Any other code isn't changed, so logs keep their indentation.
+
+    >>> from mdutils.elements import Document
+    >>> with Document() as doc:
+    ...     block = CodeBlock('''
+    ...         def add(a, b):
+    ...             return a + b
+    ...     ''', language="python")
+    >>> print(doc)
+    ```python
+    def add(a, b):
+        return a + b
+    ```
+    """
+
+    def __init__(self, code: object, language: str = "") -> None:
+        if re.search(r"[`\r\n]", language):
+            raise ValueError("The language can't contain backticks or line breaks")
+        self.code = code
+        self.language = language
+
+    def __repr__(self) -> str:
+        return f"CodeBlock({self.code!r}, language={self.language!r})"
+
+    def render(self, ctx: RenderContext) -> str:
+        code = re.sub(r"\r\n|\r", "\n", str(self.code))
+        if code.startswith("\n"):
+            code = textwrap.dedent(code[1:]).rstrip()
+        longest = max((len(run) for run in re.findall(r"`+", code)), default=0)
+        fence = "`" * max(3, longest + 1)
+        return f"{fence}{self.language}\n{code.removesuffix(chr(10))}\n{fence}"
+
+
+class Divider(Block):
+    """A horizontal line between two parts of a document.
+
+    It is written as ``***``, because ``---`` at the start of a file can be read as metadata.
+    """
+
+    def __repr__(self) -> str:
+        return "Divider()"
+
+    def render(self, ctx: RenderContext) -> str:
+        return "***"
