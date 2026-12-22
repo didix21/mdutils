@@ -65,6 +65,8 @@ select = ["E", "W", "F", "I", "B", "C4", "UP", "SIM"]
 [tool.ruff.lint.per-file-ignores]
 # package __init__ modules re-export the public API
 "__init__.py" = ["F401"]
+# Nested "with" blocks follow the outline of the document.
+"tests/test_elements/*" = ["SIM117"]
 
 [tool.mypy]
 python_version = "3.11"

@@ -22,11 +22,25 @@ Plain strings are Markdown and are used as they are. Wrap text you don't control
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from mdutils._shared.escaping import code_span, escape_inline, link_destination, link_title
 
-__all__ = ["Bold", "Code", "Image", "InlineContent", "InlineElement", "Italic", "Link", "Strike", "Text"]
+if TYPE_CHECKING:
+    from mdutils.elements.context import RenderContext
+
+__all__ = [
+    "Bold",
+    "Code",
+    "Image",
+    "InlineContent",
+    "InlineElement",
+    "Italic",
+    "Link",
+    "Strike",
+    "Text",
+    "render_inline",
+]
 
 
 class InlineElement(ABC):
@@ -39,6 +53,14 @@ class InlineElement(ABC):
     @abstractmethod
     def __str__(self) -> str:
         """Return the element as Markdown."""
+
+    def render(self, ctx: "RenderContext") -> str:
+        """Return the element as Markdown, as part of a document.
+
+        Override it when the element needs the rest of the document, or holds content that could need it. By default it
+        is the same as ``str()``.
+        """
+        return str(self)
 
     def __format__(self, format_spec: str) -> str:
         return format(str(self), format_spec)
@@ -56,6 +78,16 @@ class InlineElement(ABC):
 
 InlineContent = str | InlineElement
 """Inline content: a Markdown string, used as it is, or an inline element."""
+
+
+def render_inline(content: InlineContent, ctx: "RenderContext | None" = None) -> str:
+    """Render ``content`` as part of the document of ``ctx``, or on its own without one.
+
+    Elements that hold inline content call it, so that the content can use the render context.
+    """
+    if ctx is None or isinstance(content, str):
+        return str(content)
+    return content.render(ctx)
 
 
 @dataclass(frozen=True)
@@ -99,15 +131,18 @@ class _Emphasis(InlineElement):
     content: InlineContent
 
     def __str__(self) -> str:
-        return self._render(frozenset())
+        return self._render(frozenset(), None)
 
-    def _render(self, active: frozenset[str]) -> str:
+    def render(self, ctx: "RenderContext") -> str:
+        return self._render(frozenset(), ctx)
+
+    def _render(self, active: frozenset[str], ctx: "RenderContext | None") -> str:
         """Render inside the ``active`` markers. A style that is already active adds nothing, and repeating its marker
         would change the meaning: ``**x**`` is bold, not italic twice."""
         if isinstance(self.content, _Emphasis):
-            text = self.content._render(active | {self._marker})
+            text = self.content._render(active | {self._marker}, ctx)
         else:
-            text = str(self.content)
+            text = render_inline(self.content, ctx)
         return text if self._marker in active else _wrap(text, self._marker)
 
 
@@ -180,7 +215,13 @@ class Link(InlineElement):
     title: str | None = None
 
     def __str__(self) -> str:
-        return f"[{self.text}]({_destination(self.url, self.title)})"
+        return self._render(None)
+
+    def render(self, ctx: "RenderContext") -> str:
+        return self._render(ctx)
+
+    def _render(self, ctx: "RenderContext | None") -> str:
+        return f"[{render_inline(self.text, ctx)}]({_destination(self.url, self.title)})"
 
 
 @dataclass(frozen=True)
@@ -198,7 +239,13 @@ class Image(InlineElement):
     title: str | None = None
 
     def __str__(self) -> str:
-        return f"![{self.alt}]({_destination(self.src, self.title)})"
+        return self._render(None)
+
+    def render(self, ctx: "RenderContext") -> str:
+        return self._render(ctx)
+
+    def _render(self, ctx: "RenderContext | None") -> str:
+        return f"![{render_inline(self.alt, ctx)}]({_destination(self.src, self.title)})"
 
 
 def _destination(url: str, title: str | None) -> str:
