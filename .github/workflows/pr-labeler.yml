@@ -1,7 +1,8 @@
 name: PR Labeler
 on:
   pull_request_target:
-    types: [opened, reopened]
+    # "edited" covers a title that changes after the PR is opened.
+    types: [opened, reopened, edited]
 
 permissions:
   contents: read
@@ -14,3 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/labeler@v7
+        # The branch name can't change, so don't add back labels that someone removed.
+        if: github.event.action != 'edited'
+      - name: Label breaking changes
+        # The title has "!" before the colon, as in "feat!: ..." or "feat(tables)!: ...".
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          pattern='^[a-z]+(\([^)]*\))?!: '
+          if [[ "$TITLE" =~ $pattern ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f "labels[]=breakingchange" --silent
+          fi

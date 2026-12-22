@@ -97,8 +97,8 @@ Follow `CONTRIBUTING.md`. In short:
   `fix(lists): require whitespace after list markers`.
 - End the commit body with `Closes #<issue>`.
 - A PR contains a single squashed commit, and its title is the commit subject.
-- Mark breaking changes with `!` and a `BREAKING CHANGE:` footer, and ask a
-  maintainer to add the `breakingchange` label.
+- Mark breaking changes with `!` and a `BREAKING CHANGE:` footer. The `!` in the
+  PR title adds the `breakingchange` label; check that the PR has it.
 - Before committing, propose the commit message and get alignment.
 - Never merge a pull request. A maintainer does the final merge.
 

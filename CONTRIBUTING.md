@@ -16,7 +16,7 @@ The prefix sets the PR label automatically (see `.github/labeler.yml`), and that
 | `chore/`, `ci/`, `maintenance/` | `maintenance` | 🧰 Maintenance |
 
 Use `ci/` for CI changes, and `maintenance/` for documentation and other changes that don't affect the library's behavior.
-If a PR introduces a breaking change, add the `breakingchange` label by hand so the next release is a major version.
+If a PR introduces a breaking change, write `!` before the colon in its title, as in `feat(tables)!: ...`. That adds the `breakingchange` label, which makes the next release a major version. If you remove the `!` later, remove the label by hand.
 
 ### Maintenance branches
 
