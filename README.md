@@ -3,6 +3,12 @@
 [![Documentation Status](https://readthedocs.org/projects/mdutils/badge/?version=latest)](http://mdutils.readthedocs.io/en/latest/?badge=latest)
 [![codecov](https://codecov.io/gh/didix21/mdutils/branch/master/graph/badge.svg?token=0DN72Z1B6V)](https://codecov.io/gh/didix21/mdutils)
 
+> [!NOTE]
+> **mdutils 2.0 is in development on this branch.** It adds [`mdutils.elements`](https://github.com/didix21/mdutils/issues/159),
+> a new way to build documents with `with` blocks. It needs Python 3.11 or later and has breaking changes.
+> For the stable version, use `pip install mdutils`. You can follow the progress in the
+> [v2.0.0 milestone](https://github.com/didix21/mdutils/milestone/2).
+
 Table of Contents
 =================
 - [Overview](#overview)

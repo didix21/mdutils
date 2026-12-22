@@ -72,6 +72,7 @@ Each [maintenance branch](#maintenance-branches) has its own draft, which only c
 
 - The milestone has no open issues or PRs.
 - The checks pass on the latest commit of `master`.
+- For a major version, `README.md` no longer has the note that says it's in development.
 - The draft in [Releases](https://github.com/didix21/mdutils/releases) has the expected version and lists all the merged PRs. If something is wrong, fix the PR labels and run the **Release Drafter** workflow again.
 
 ### 2. Prepare the release
