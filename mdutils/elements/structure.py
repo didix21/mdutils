@@ -10,6 +10,7 @@
 
 import html
 import re
+import warnings
 from dataclasses import dataclass, field, replace
 from typing import Literal, get_args
 
@@ -95,7 +96,16 @@ class Section(Container):
 def heading(element: Block, title: InlineContent, ctx: RenderContext, *, toc: bool = True) -> str:
     """Return ``title`` as a heading of level ``ctx.level``, and add it to the headings of the document."""
     # A heading is a single line, and Markdown removes "#" characters at the end of it.
-    text = re.sub(r"\s*[\r\n]\s*", " ", render_inline(title, ctx).strip())
+    text = render_inline(title, ctx).strip()
+    lines = re.split(r"\s*[\r\n]\s*", text)
+    if len(lines) > 1:
+        warnings.warn(
+            f"The title {lines[0]!r} has several lines, and a heading is a single line, so they were joined. Put the "
+            "other lines in a Paragraph or a CodeBlock.",
+            UserWarning,
+            stacklevel=2,
+        )
+        text = " ".join(lines)
     text = re.sub(r"(?:^|(?<=[ \t]))#+$", r"\\\g<0>", text)
     anchor = slugify(visible_text(re.sub("\x00[^\x00]*\x00", "", text)), ctx.state(_USED_ANCHORS))
     ctx.state(HEADINGS).append(Heading(element, ctx.level, text, anchor, toc))
