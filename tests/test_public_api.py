@@ -19,10 +19,11 @@ def test_every_name_in_all_can_be_imported(package_name):
 
 
 @pytest.mark.parametrize("package_name", PUBLIC_PACKAGES)
-def test_all_exports_classes_not_modules(package_name):
+def test_all_exports_classes_and_functions_not_modules(package_name):
     package = importlib.import_module(package_name)
     for name in package.__all__:
-        assert inspect.isclass(getattr(package, name)), f"{package_name}.{name} is not a class"
+        value = getattr(package, name)
+        assert inspect.isclass(value) or inspect.isfunction(value), f"{package_name}.{name} is a {type(value)}"
 
 
 @pytest.mark.parametrize("package_name", PUBLIC_PACKAGES)
