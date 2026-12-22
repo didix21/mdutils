@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from types import TracebackType
-from typing import Any, ClassVar, Self, TypeVar
+from typing import Any, Self, TypeVar
 
 from mdutils.elements.context import RenderContext
 from mdutils.errors import NestingError
@@ -37,8 +37,9 @@ class _BlockMeta(ABCMeta):
     def __call__(cls: type[B], *args: Any, **kwargs: Any) -> B:
         block: B = type.__call__(cls, *args, **kwargs)
         containers = _open.get()
-        if containers and containers[-1] is not None and isinstance(block, Block) and not block._is_root:
-            containers[-1].add(block)
+        container = containers[-1] if containers else None
+        if container is not None and isinstance(block, Block) and block.fits_in(container):
+            container.add(block)
         return block
 
 
@@ -64,7 +65,6 @@ class Block(metaclass=_BlockMeta):
     ```
     """
 
-    _is_root: ClassVar[bool] = False
     _parent: "Container | None" = None
 
     @abstractmethod
@@ -74,6 +74,13 @@ class Block(metaclass=_BlockMeta):
         It must not change the block: data for the rest of the document goes in :meth:`RenderContext.state`. Blank
         lines around the block are added by the container.
         """
+
+    def fits_in(self, container: "Container") -> bool:
+        """Return whether the block can be directly inside ``container``. By default, it can be in any.
+
+        A block created in a ``with`` where it doesn't fit isn't attached, so that it can be placed later.
+        """
+        return True
 
 
 class Container(Block):
@@ -100,14 +107,14 @@ class Container(Block):
         """Add ``element`` at the end of this container.
 
         Raises:
-            NestingError: If the element is already in a container, is a document, or contains this container.
+            NestingError: If the element is already in a container, contains this container, or doesn't fit in it.
         """
         name = type(element).__name__
-        if element._is_root:
-            raise NestingError(f"A {name} can't be inside another element.")
+        if not element.fits_in(self):
+            raise NestingError(f"This {name} can't be directly inside {_with_article(self)}.")
         if element._parent is not None:
             raise NestingError(
-                f"This {name} is already in a {type(element._parent).__name__}. An element has one place in a "
+                f"This {name} is already in {_with_article(element._parent)}. An element has one place in a "
                 "document: create a new one, for example by calling the function that builds it again."
             )
         ancestor: Container | None = self
@@ -132,6 +139,11 @@ class Container(Block):
         traceback: TracebackType | None,
     ) -> None:
         _open.set(_open.get()[:-1])
+
+
+def _with_article(block: Block) -> str:
+    name = type(block).__name__
+    return f"{'an' if name[0] in 'AEIOU' else 'a'} {name}"
 
 
 @contextmanager
