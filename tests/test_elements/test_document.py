@@ -1,3 +1,5 @@
+import warnings
+
 import pytest
 
 from mdutils.elements import Bold, Document, Paragraph, Section
@@ -51,11 +53,26 @@ def test_heading_keeps_final_hashes(title, to_html):
     assert to_html(str(doc)) == f"<h1>{title}</h1>"
 
 
-def test_a_heading_is_one_line():
+@pytest.mark.parametrize("title", ["a\n  b\r\nc", "a\n\nb\rc", Bold("a\nb\nc")])
+def test_a_title_with_several_lines_is_joined_with_a_warning(title):
+    with Document(title=title) as titled:
+        pass
     with Document() as doc:
-        Section("a\n  b\r\nc")
-        Section(Bold("d"))
-    assert str(doc) == "# a b c\n\n# **d**"
+        Section(title)
+    expected = "# **a b c**" if isinstance(title, Bold) else "# a b c"
+    for document in (titled, doc, doc):
+        with pytest.warns(UserWarning, match="has several lines") as caught:
+            assert str(document) == expected
+        assert len(caught) == 1
+
+
+@pytest.mark.parametrize("title", ["a", "\n a \r\n", "", Bold("a")])
+def test_a_title_with_one_line_does_not_warn(title):
+    with Document(title=title) as doc:
+        Section(title)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        str(doc)
 
 
 def nested(depth):
