@@ -89,6 +89,18 @@ def test_an_empty_deferred_block_leaves_no_gap(position):
     assert str(doc) == "a\n\nb"
 
 
+@pytest.mark.parametrize("following", ["after", "\nafter"])
+def test_empty_deferred_text_that_is_not_a_whole_block_keeps_the_gap_before_it(following):
+    class Prefixed(Block):
+        def render(self, ctx):
+            return ctx.defer(lambda: "") + following
+
+    with Document() as doc:
+        Paragraph("before")
+        Prefixed()
+    assert str(doc) == f"before\n\n{following}"
+
+
 def test_a_reference_to_a_later_block_works_as_a_part_and_inside_other_inline_elements():
     target = Target("x")
     with Document() as doc:

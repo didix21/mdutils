@@ -14,7 +14,7 @@ ordinary text such as ``snake_case``, ``C#``, ``1.9.2`` or URLs gets no extra ba
 
 import re
 
-__all__ = ["code_span", "escape_inline", "escape_table_cell", "link_destination", "link_title"]
+__all__ = ["code_span", "escape_inline", "escape_table_cell", "link_destination", "link_title", "table_cell"]
 
 # Characters that start or end inline syntax anywhere in a line: code spans, emphasis, strikethrough, links, raw HTML
 # and autolinks, and table cells.
@@ -73,6 +73,18 @@ def escape_table_cell(value: object) -> str:
     'a\\\\|b<br>c'
     """
     return str(value).replace("|", r"\|").replace("\r\n", "<br>").replace("\r", "<br>").replace("\n", "<br>")
+
+
+def table_cell(markdown: str) -> str:
+    """Return inline Markdown as a table cell: on one line, and with the column separators in it escaped.
+
+    Unlike :func:`escape_table_cell`, it leaves separators that are already escaped as they are.
+
+    >>> table_cell(r"`a|b` and a\\|b")
+    '`a\\\\|b` and a\\\\|b'
+    """
+    text = re.sub(r"(?<!\\)((?:\\\\)*)\|", r"\1\\|", markdown.strip())
+    return re.sub(r"\r\n|\r|\n", "<br>", text)
 
 
 def code_span(text: str) -> str:

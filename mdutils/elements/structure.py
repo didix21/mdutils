@@ -8,22 +8,57 @@
 
 """Blocks that give structure to a document."""
 
+import html
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
+from typing import Literal, get_args
 
-from mdutils.elements.context import RenderContext
-from mdutils.elements.core import Container
+from mdutils._shared.anchors import slugify
+from mdutils._shared.escaping import link_destination
+from mdutils._shared.visible_text import remove_links, visible_text
+from mdutils.elements.context import FLAVOR, RenderContext, StateKey
+from mdutils.elements.core import Block, Container
 from mdutils.elements.inline import InlineContent, render_inline
 from mdutils.errors import NestingError
 
-__all__ = ["Section"]
+__all__ = ["HEADINGS", "Alert", "AlertKind", "Details", "Heading", "Quote", "Section", "TableOfContents"]
 
 _MAX_LEVEL = 6
+
+AlertKind = Literal["note", "tip", "important", "warning", "caution"]
+"""The kinds of alert that GitHub has."""
+
+
+@dataclass(frozen=True)
+class Heading:
+    """A heading of the document, in ``ctx.state(HEADINGS)``.
+
+    Attributes:
+        element: The section or document that the heading belongs to.
+        level: The heading level, from 1 to 6.
+        title: The title, as Markdown.
+        anchor: The name to link to it, without ``#``, as GitHub generates it. It leaves out deferred text.
+        toc: Whether tables of contents include it.
+    """
+
+    element: Block
+    level: int
+    title: str
+    anchor: str
+    toc: bool
+
+
+HEADINGS: StateKey[list[Heading]] = StateKey("headings", list)
+"""The headings rendered so far, in order. Read them in a :meth:`RenderContext.defer` function to have all of them."""
+
+_USED_ANCHORS: StateKey[dict[str, int]] = StateKey("used anchors", dict)
 
 
 @dataclass(eq=False)
 class Section(Container):
     """A heading and the content under it. The heading level comes from how deep the section is nested.
+
+    With ``toc=False``, tables of contents leave out the section and the sections inside it.
 
     >>> from mdutils.elements import Document, Paragraph
     >>> with Document(title="Report") as doc:
@@ -41,18 +76,158 @@ class Section(Container):
     """
 
     title: InlineContent
+    toc: bool = field(default=True, kw_only=True)
 
     def render(self, ctx: RenderContext) -> str:
         inner = ctx.nested()
         if inner.level > _MAX_LEVEL:
             raise NestingError(f"Sections can't be nested this deep: Markdown has only {_MAX_LEVEL} heading levels.")
+        headings = ctx.state(HEADINGS)
+        first = len(headings)
+        # The heading goes first, so that repeated titles get their anchors in document order.
+        title = heading(self, self.title, inner)
         content = inner.render(self.children)
-        return heading(self.title, inner) + (f"\n\n{content}" if content else "")
+        if not self.toc:
+            headings[first:] = [replace(item, toc=False) for item in headings[first:]]
+        return f"{title}\n\n{content}" if content else title
 
 
-def heading(title: InlineContent, ctx: RenderContext) -> str:
-    """Return ``title`` as a heading of level ``ctx.level``."""
+def heading(element: Block, title: InlineContent, ctx: RenderContext, *, toc: bool = True) -> str:
+    """Return ``title`` as a heading of level ``ctx.level``, and add it to the headings of the document."""
     # A heading is a single line, and Markdown removes "#" characters at the end of it.
     text = re.sub(r"\s*[\r\n]\s*", " ", render_inline(title, ctx).strip())
     text = re.sub(r"(?:^|(?<=[ \t]))#+$", r"\\\g<0>", text)
+    anchor = slugify(visible_text(re.sub("\x00[^\x00]*\x00", "", text)), ctx.state(_USED_ANCHORS))
+    ctx.state(HEADINGS).append(Heading(element, ctx.level, text, anchor, toc))
     return f"{'#' * ctx.level} {text}".rstrip()
+
+
+class TableOfContents(Block):
+    """A list of links to the sections of the document, wherever it is placed.
+
+    ``depth`` is how many heading levels to include, starting from the highest one. The document title isn't included.
+
+    >>> from mdutils.elements import Document
+    >>> with Document(title="Report") as doc:
+    ...     contents = TableOfContents(depth=2)
+    ...     with Section("Summary"):
+    ...         inner = Section("Totals")
+    >>> print(doc)
+    # Report
+    <BLANKLINE>
+    - [Summary](#summary)
+      - [Totals](#totals)
+    <BLANKLINE>
+    ## Summary
+    <BLANKLINE>
+    ### Totals
+    """
+
+    def __init__(self, depth: int = _MAX_LEVEL) -> None:
+        if depth < 1:
+            raise ValueError("The depth of a table of contents must be 1 or more")
+        self.depth = depth
+
+    def __repr__(self) -> str:
+        return f"TableOfContents(depth={self.depth})"
+
+    def render(self, ctx: RenderContext) -> str:
+        return ctx.defer(lambda: self._list([item for item in ctx.state(HEADINGS) if item.toc]))
+
+    def _list(self, headings: list[Heading]) -> str:
+        top = min((item.level for item in headings), default=0)
+        lines = []
+        parents: list[int] = []
+        for item in headings:
+            if item.level - top >= self.depth:
+                continue
+            while parents and parents[-1] >= item.level:
+                parents.pop()
+            link = f"[{remove_links(item.title)}]({link_destination('#' + item.anchor)})"
+            lines.append(f"{'  ' * len(parents)}- {link}")
+            parents.append(item.level)
+        return "\n".join(lines)
+
+
+class Quote(Container):
+    """A quote.
+
+    >>> from mdutils.elements import Document, Paragraph
+    >>> with Document() as doc:
+    ...     with Quote():
+    ...         text = Paragraph("Simple is better than complex.")
+    >>> print(doc)
+    > Simple is better than complex.
+    """
+
+    def __repr__(self) -> str:
+        return "Quote()"
+
+    def render(self, ctx: RenderContext) -> str:
+        return _quote(ctx.render(self.children))
+
+
+@dataclass(eq=False)
+class Alert(Container):
+    """A box that stands out, such as a note or a warning.
+
+    GitHub shows it with a color and an icon, only when it isn't inside another element. When the document has another
+    flavor, it is a quote that starts with the kind in bold.
+
+    >>> from mdutils.elements import Document, Paragraph
+    >>> with Document() as doc:
+    ...     with Alert("warning"):
+    ...         text = Paragraph("3 tests failed.")
+    >>> print(doc)
+    > [!WARNING]
+    > 3 tests failed.
+    """
+
+    kind: AlertKind
+
+    def __post_init__(self) -> None:
+        if self.kind not in get_args(AlertKind):
+            raise ValueError(f"The kind of an alert must be one of {', '.join(get_args(AlertKind))}, not {self.kind!r}")
+
+    def render(self, ctx: RenderContext) -> str:
+        content = ctx.render(self.children)
+        if not content:
+            return ""
+        if ctx.state(FLAVOR) == "github":
+            return _quote(f"[!{self.kind.upper()}]\n{content}")
+        return _quote(f"**{self.kind.capitalize()}**\n\n{content}")
+
+
+def _quote(text: str) -> str:
+    return "\n".join(f"> {line}" if line else ">" for line in text.split("\n")) if text else ""
+
+
+@dataclass(eq=False)
+class Details(Container):
+    """Content that is hidden until the reader opens it.
+
+    ``summary`` is always visible. It is plain text, not Markdown, because it goes inside HTML. With ``open=True`` the
+    content is visible at first.
+
+    >>> from mdutils.elements import CodeBlock, Document
+    >>> with Document() as doc:
+    ...     with Details("Log"):
+    ...         log = CodeBlock("ok")
+    >>> print(doc)
+    <details>
+    <summary>Log</summary>
+    <BLANKLINE>
+    ```
+    ok
+    ```
+    <BLANKLINE>
+    </details>
+    """
+
+    summary: str
+    open: bool = field(default=False, kw_only=True)
+
+    def render(self, ctx: RenderContext) -> str:
+        summary = html.escape(" ".join(self.summary.split()), quote=False)
+        parts = [f"<details{' open' if self.open else ''}>\n<summary>{summary}</summary>", ctx.render(self.children)]
+        return "\n\n".join([*filter(None, parts), "</details>"])
