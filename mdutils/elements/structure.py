@@ -17,6 +17,7 @@ from typing import Literal, get_args
 from mdutils._shared.anchors import slugify
 from mdutils._shared.escaping import link_destination
 from mdutils._shared.visible_text import remove_links, visible_text
+from mdutils.elements._alignment import Alignment, read_alignment
 from mdutils.elements.context import FLAVOR, RenderContext, StateKey
 from mdutils.elements.core import Block, Container
 from mdutils.elements.inline import InlineContent, render_inline
@@ -246,7 +247,7 @@ class Details(Container):
 class Aligned(Container):
     """Content aligned to the ``"left"``, ``"center"`` or ``"right"``, such as an image.
 
-    Markdown has no alignment, so the content goes inside HTML. The members of :class:`mdutils.Align` work too.
+    Markdown has no alignment, so the content goes inside HTML. The members of :class:`Align` work too.
 
     >>> from mdutils.elements import Document, Image, Paragraph
     >>> with Document() as doc:
@@ -260,11 +261,8 @@ class Aligned(Container):
     </div>
     """
 
-    def __init__(self, align: str) -> None:
-        # str.lower() also turns a member of Align into a plain string.
-        self.align = str.lower(align)
-        if self.align not in ("left", "center", "right"):
-            raise ValueError(f"The alignment must be 'left', 'center' or 'right', not {align!r}")
+    def __init__(self, align: Alignment) -> None:
+        self.align = read_alignment(align)
 
     def __repr__(self) -> str:
         return f"Aligned({self.align!r})"

@@ -70,13 +70,13 @@ select = ["E", "W", "F", "I", "B", "C4", "UP", "SIM"]
 
 [tool.mypy]
 python_version = "3.11"
-files = ["mdutils"]
+files = ["mdutils", "tests/typing_elements.py"]
 warn_redundant_casts = true
 
 # New code is fully strict. `strict` can't be set per module, so these are its flags.
 # The older modules can be added here as they are typed.
 [[tool.mypy.overrides]]
-module = ["mdutils.elements", "mdutils.elements.*", "mdutils._shared", "mdutils._shared.*"]
+module = ["mdutils.elements", "mdutils.elements.*", "mdutils._shared", "mdutils._shared.*", "tests.typing_elements"]
 check_untyped_defs = true
 disallow_any_generics = true
 disallow_incomplete_defs = true

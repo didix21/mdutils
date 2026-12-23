@@ -14,6 +14,7 @@ Result: **pass**
 See the RFC in https://github.com/didix21/mdutils/issues/159. This package is new in 2.0.
 """
 
+from mdutils.elements._alignment import Align
 from mdutils.elements.context import FLAVOR, RenderContext, StateKey
 from mdutils.elements.core import Block, Container, detached
 from mdutils.elements.document import Document
@@ -34,6 +35,7 @@ from mdutils.elements.text import CodeBlock, Divider, Paragraph
 
 __all__ = [
     "Alert",
+    "Align",
     "Aligned",
     "Block",
     "Bold",
