@@ -12,7 +12,8 @@ Writing and Reading Files
 
 Markdown
 --------
-- Implemented method to give format to the text: bold, italics, change color...
+- Build documents from elements nested with ``with`` blocks: see :doc:`guide/index`.
+- Implemented method to give format to the text: bold, italics, code...
 - Add headers of levels 1 til 6 (atx style) or 1 and 2 (setext style).
 - Create tables.
 - Create a table of contents.
