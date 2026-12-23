@@ -3,9 +3,11 @@ from dataclasses import dataclass
 
 import pytest
 
+from mdutils import Align
 from mdutils.elements import (
     HEADINGS,
     Alert,
+    Aligned,
     Block,
     Bold,
     BulletList,
@@ -14,6 +16,7 @@ from mdutils.elements import (
     Details,
     Divider,
     Document,
+    Image,
     InlineElement,
     Link,
     Paragraph,
@@ -162,6 +165,25 @@ def test_details(to_html):
             Paragraph("**x**")
     assert str(doc) == "<details open>\n<summary>a &lt; b &amp; c</summary>\n\n**x**\n\n</details>"
     assert "<p><strong>x</strong></p>" in to_html(str(doc))
+
+
+@pytest.mark.parametrize("align", ["left", "center", "right", Align.CENTER])
+def test_aligned(align, to_html):
+    with Document() as doc:
+        with Aligned(align):
+            Paragraph(Image("a", "a.png"))
+            Paragraph("**x**")
+    name = str.lower(align)
+    assert str(doc) == f'<div align="{name}">\n\n![a](a.png)\n\n**x**\n\n</div>'
+    assert '<p><img src="a.png" alt="a" /></p>\n<p><strong>x</strong></p>' in to_html(str(doc))
+
+
+def test_empty_or_wrong_aligned():
+    with Document() as doc:
+        Aligned("center")
+    assert str(doc) == ""
+    with pytest.raises(ValueError, match="'left', 'center' or 'right'"):
+        Aligned("middle")
 
 
 def test_divider(to_html):
