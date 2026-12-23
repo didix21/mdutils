@@ -118,10 +118,8 @@ def image_sizes():
 
 
 def boxes():
-    with Quote():
-        Paragraph("Simple is better than complex.")
-    with Alert("tip"):
-        Paragraph("GitHub shows alerts with a color and an icon.")
+    Quote("Simple is better than complex.")
+    Alert("tip", "GitHub shows alerts with a color and an icon.")
     with Details("Click to see the log"):
         CodeBlock("ok", language="text")
 

@@ -98,6 +98,10 @@ class Container(Block):
         object.__setattr__(self, "_children", [])
         return self
 
+    def __init__(self) -> None:
+        # Without it, a subclass that has no __init__ would ignore its arguments, because of __new__.
+        super().__init__()
+
     @property
     def children(self) -> tuple[Block, ...]:
         """The blocks in this container, in order."""

@@ -11,7 +11,7 @@
 import html
 import re
 import warnings
-from dataclasses import dataclass, field, replace
+from dataclasses import InitVar, dataclass, field, replace
 from typing import Literal, get_args
 
 from mdutils._shared.anchors import slugify
@@ -19,8 +19,9 @@ from mdutils._shared.escaping import link_destination
 from mdutils._shared.visible_text import remove_links, visible_text
 from mdutils.elements._alignment import Alignment, read_alignment
 from mdutils.elements.context import FLAVOR, RenderContext, StateKey
-from mdutils.elements.core import Block, Container
+from mdutils.elements.core import Block, Container, detached
 from mdutils.elements.inline import InlineContent, render_inline
+from mdutils.elements.text import Paragraph
 from mdutils.errors import NestingError
 
 __all__ = ["HEADINGS", "Alert", "AlertKind", "Aligned", "Details", "Heading", "Quote", "Section", "TableOfContents"]
@@ -163,13 +164,24 @@ class TableOfContents(Block):
 class Quote(Container):
     """A quote.
 
-    >>> from mdutils.elements import Document, Paragraph
+    ``text`` is its first paragraph. For other blocks, use the quote in a ``with``.
+
+    >>> from mdutils.elements import BulletList, Document
     >>> with Document() as doc:
-    ...     with Quote():
-    ...         text = Paragraph("Simple is better than complex.")
+    ...     quote = Quote("Simple is better than complex.")
+    ...     with Quote("From the Zen of Python:"):
+    ...         lines = BulletList(["Flat is better than nested.", "Readability counts."])
     >>> print(doc)
     > Simple is better than complex.
+    <BLANKLINE>
+    > From the Zen of Python:
+    >
+    > - Flat is better than nested.
+    > - Readability counts.
     """
+
+    def __init__(self, text: InlineContent | None = None) -> None:
+        _add_text(self, text)
 
     def __repr__(self) -> str:
         return "Quote()"
@@ -185,20 +197,23 @@ class Alert(Container):
     GitHub shows it with a color and an icon, only when it isn't inside another element. When the document has another
     flavor, it is a quote that starts with the kind in bold.
 
-    >>> from mdutils.elements import Document, Paragraph
+    ``text`` is its first paragraph. For other blocks, use the alert in a ``with``.
+
+    >>> from mdutils.elements import Document
     >>> with Document() as doc:
-    ...     with Alert("warning"):
-    ...         text = Paragraph("3 tests failed.")
+    ...     alert = Alert("warning", "3 tests failed.")
     >>> print(doc)
     > [!WARNING]
     > 3 tests failed.
     """
 
     kind: AlertKind
+    text: InitVar[InlineContent | None] = None
 
-    def __post_init__(self) -> None:
+    def __post_init__(self, text: InlineContent | None) -> None:
         if self.kind not in get_args(AlertKind):
             raise ValueError(f"The kind of an alert must be one of {', '.join(get_args(AlertKind))}, not {self.kind!r}")
+        _add_text(self, text)
 
     def render(self, ctx: RenderContext) -> str:
         content = ctx.render(self.children)
@@ -207,6 +222,14 @@ class Alert(Container):
         if ctx.state(FLAVOR) == "github":
             return _quote(f"[!{self.kind.upper()}]\n{content}")
         return _quote(f"**{self.kind.capitalize()}**\n\n{content}")
+
+
+def _add_text(container: Container, text: InlineContent | None) -> None:
+    """Add ``text`` to ``container`` as a paragraph."""
+    if text is not None:
+        with detached():
+            paragraph = Paragraph(text)
+        container.add(paragraph)
 
 
 def _quote(text: str) -> str:
