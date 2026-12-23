@@ -34,6 +34,19 @@ from mdutils.tools.Table import Table
 from mdutils.tools.TableOfContents import TableOfContents
 from mdutils.tools.TextUtils import Align, TextUtils
 
+_STYLES = "Format the text with Bold, Italic or Code from mdutils.elements, as in str(Bold(text))."
+_COLOR = "It has no replacement, because GitHub and other renderers remove the color."
+_MARKERS = "Use mdutils.elements, where each element shows up where you create it."
+
+
+def _deprecated(name: str, advice: str) -> None:
+    """Warn that ``name`` will be removed. Call it directly from the public method, so it shows the user's line."""
+    warnings.warn(
+        f"{name} is deprecated and will be removed in mdutils 3.0.0. {advice}",
+        DeprecationWarning,
+        stacklevel=3,
+    )
+
 
 class MdUtils:
     """This class give some basic methods that helps the creation of Markdown files while you are executing a python
@@ -196,7 +209,7 @@ class MdUtils:
         level: int,
         title: str,
         style: str = "atx",
-        add_table_of_contents: str = "y",
+        add_table_of_contents: bool | str = True,
         header_id: str = "",
     ) -> str:
         """Add a new header to the Markdown file.
@@ -207,9 +220,9 @@ class MdUtils:
         :type title: str
         :param style: Header style, can be ``'atx'`` or ``'setext'``. By default ``'atx'`` style is chosen.
         :type style: str
-        :param add_table_of_contents: by default the atx and setext headers of level 1 and 2 are added to the \
-        table of contents, setting this parameter to 'n'.
-        :type add_table_of_contents: str
+        :param add_table_of_contents: whether the table of contents includes the header. ``'y'`` and ``'n'`` still work,
+            but they are deprecated.
+        :type add_table_of_contents: bool
         :param header_id: ID of the header for extended Markdown syntax
         :type header_id: str
         :return: the header in markdown format. Not necessary to take it, if only has to be written to the file.
@@ -219,13 +232,16 @@ class MdUtils:
 
         >>> from mdutils import MdUtils
         >>> mdfile = MdUtils("Header_Example")
-        >>> mdfile.new_header(level=2, title='Header Level 2 Title', style='atx', add_table_of_contents='y')
+        >>> mdfile.new_header(level=2, title='Header Level 2 Title', style='atx')
         '\\n## Header Level 2 Title\\n'
         >>> mdfile.new_header(level=2, title='Header Title', style='setext')
         '\\nHeader Title\\n------------\\n'
 
         """
-        self._headers.append((level, title, add_table_of_contents == "y"))
+        if isinstance(add_table_of_contents, str):
+            _deprecated(f"add_table_of_contents={add_table_of_contents!r}", "Use True or False.")
+            add_table_of_contents = add_table_of_contents == "y"
+        self._headers.append((level, title, add_table_of_contents))
         self.___update_file_data(str(Header(level, title, HeaderStyle[style.upper()], header_id)))
         return str(Header(level, title, HeaderStyle[style.upper()], header_id))
 
@@ -240,7 +256,7 @@ class MdUtils:
         :type table_title: str
         :param depth: allows to include atx headers 1 through 6. Possible values: 1, 2, 3, 4, 5, or 6.
         :type depth: int
-        :param marker: allows to place the table of contents using a marker.
+        :param marker: deprecated, allows to place the table of contents using a marker.
         :type marker: str
         :return: a string with the data is returned.
         :rtype: str
@@ -248,12 +264,13 @@ class MdUtils:
         """
 
         if marker:
+            _deprecated("marker", _MARKERS)
             self.table_of_contents = ""
             marker_table_of_contents = str(Header(level=1, title=table_title, style=HeaderStyle.SETEXT))
             marker_table_of_contents += TableOfContents().create_table_of_contents(
                 self.__document_headers(table_title, marker), depth
             )
-            self.file_data_text = self.place_text_using_marker(marker_table_of_contents, marker)
+            self.file_data_text = self.__replace_marker(marker_table_of_contents, marker)
         else:
             marker_table_of_contents = ""
             self.table_of_contents += str(Header(level=1, title=table_title, style=HeaderStyle.SETEXT))
@@ -300,7 +317,7 @@ class MdUtils:
         :param text_align: allows to align all the cells to the ``'right'``, ``'left'`` or ``'center'``.
                             By default: ``'center'``.
         :type text_align: str
-        :param marker: using ``create_marker`` method can place the table anywhere of the markdown file.
+        :param marker: deprecated, using ``create_marker`` method can place the table anywhere of the markdown file.
         :type marker: str
         :return: can return the table created as a string.
         :rtype: str
@@ -333,7 +350,8 @@ class MdUtils:
         new_table = Table()
         text_table = new_table.create_table(columns, rows, text, text_align)
         if marker:
-            self.file_data_text = self.place_text_using_marker(text_table, marker)
+            _deprecated("marker", _MARKERS)
+            self.file_data_text = self.__replace_marker(text_table, marker)
         else:
             self.___update_file_data(text_table)
 
@@ -346,7 +364,8 @@ class MdUtils:
         new_table = Table()
         text_table = new_table.create_table_array(data, text_align)
         if marker:
-            self.file_data_text = self.place_text_using_marker(text_table, marker)
+            _deprecated("marker", _MARKERS)
+            self.file_data_text = self.__replace_marker(text_table, marker)
         else:
             self.___update_file_data(text_table)
 
@@ -364,9 +383,9 @@ class MdUtils:
 
         :param text: is a string containing the paragraph text. Optionally, the paragraph text is returned.
         :type text: str
-        :param bold_italics_code: using ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``.
+        :param bold_italics_code: deprecated, ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``.
         :type bold_italics_code: str
-        :param color: Can change text color. For example: ``'red'``, ``'green'``, ``'orange'``...
+        :param color: deprecated, it can change text color. For example: ``'red'``, ``'green'``, ``'orange'``...
         :type color: str
         :param align: ``Align.LEFT``, ``Align.CENTER`` or ``Align.RIGHT`` (or ``'left'``, ``'center'``, ``'right'``).
                       Wraps the paragraph in ``<div align="...">`` so block content such as tables is still rendered.
@@ -382,6 +401,10 @@ class MdUtils:
 
         """
 
+        if bold_italics_code:
+            _deprecated("bold_italics_code", _STYLES)
+        if color != "black":
+            _deprecated("color", _COLOR)
         if wrap_width > 0:
             text = fill(
                 text,
@@ -411,9 +434,9 @@ class MdUtils:
 
         :param text: is a string containing the paragraph text. Optionally, the paragraph text is returned.
         :type text: str
-        :param bold_italics_code: using ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``...
+        :param bold_italics_code: deprecated, ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``.
         :type bold_italics_code: str
-        :param color: Can change text color. For example: ``'red'``, ``'green'``, ``'orange'``...
+        :param color: deprecated, it can change text color. For example: ``'red'``, ``'green'``, ``'orange'``...
         :type color: str
         :param align: Using this parameter you can align text. For example ``'right'``, ``'left'`` or ``'center'``.
         :type align: Union[str, Align]
@@ -425,6 +448,10 @@ class MdUtils:
         :rtype: str
         """
 
+        if bold_italics_code:
+            _deprecated("bold_italics_code", _STYLES)
+        if color != "black":
+            _deprecated("color", _COLOR)
         if wrap_width > 0:
             text = fill(
                 text,
@@ -454,19 +481,23 @@ class MdUtils:
 
         :param text: a text a string.
         :type text: str
-        :param bold_italics_code: using ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``...
+        :param bold_italics_code: deprecated, ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``.
         :type bold_italics_code: str
-        :param color: Can change text color. For example: ``'red'``, ``'green'``, ``'orange'``...
+        :param color: deprecated, it can change text color. For example: ``'red'``, ``'green'``, ``'orange'``...
         :type color: str
         :param align: Using this parameter you can align text. For example ``'right'``, ``'left'`` or ``'center'``.
         :type align: Union[str, Align]
         :param wrap_width: wraps text with designated width by number of characters. By default, long words are not
                            broken. Use width of 0 to disable wrapping.
         :type wrap_width: int
-        :param marker: allows to replace a marker on some point of the file by the text.
+        :param marker: deprecated, allows to replace a marker on some point of the file by the text.
         :type marker: str
         """
 
+        if bold_italics_code:
+            _deprecated("bold_italics_code", _STYLES)
+        if color != "black":
+            _deprecated("color", _COLOR)
         if wrap_width > 0:
             text = fill(
                 text,
@@ -482,7 +513,8 @@ class MdUtils:
             new_text = text
 
         if marker:
-            self.file_data_text = self.place_text_using_marker(new_text, marker)
+            _deprecated("marker", _MARKERS)
+            self.file_data_text = self.__replace_marker(new_text, marker)
         else:
             self.___update_file_data(new_text)
 
@@ -503,8 +535,8 @@ class MdUtils:
         return md_code
 
     def create_marker(self, text_marker: str) -> str:
-        """This will add a marker to ``file_data_text`` and returns the marker result in order to be used whenever
-            you need.
+        """Deprecated. This will add a marker to ``file_data_text`` and returns the marker result in order to be used
+            whenever you need.
 
             Markers allows to place them to the string data text and they can be replaced by a peace of text using
             ``place_text_using_marker`` method.
@@ -515,13 +547,14 @@ class MdUtils:
         :rtype: str
         """
 
+        _deprecated("create_marker()", _MARKERS)
         new_marker = "##--[" + text_marker + "]--##"
         self._headers_before_marker[new_marker] = len(self._headers)
         self.___update_file_data(new_marker)
         return new_marker
 
     def place_text_using_marker(self, text: str, marker: str) -> str:
-        """It replace a previous marker created with ``create_marker`` with a text string.
+        """Deprecated. It replace a previous marker created with ``create_marker`` with a text string.
 
             This method is going to search for the ``marker`` argument, which has been created previously using
             ``create_marker`` method, in ``file_data_text`` string.
@@ -533,6 +566,10 @@ class MdUtils:
         :return: return a new file_data_text with the replace marker.
         :rtype: str
         """
+        _deprecated("place_text_using_marker()", _MARKERS)
+        return self.__replace_marker(text, marker)
+
+    def __replace_marker(self, text: str, marker: str) -> str:
         return self.file_data_text.replace(marker, text)
 
     def ___update_file_data(self, file_data):
@@ -551,7 +588,7 @@ class MdUtils:
         :type link: str
         :param text: Text that is going to be displayed in the markdown file as a link.
         :type text: str
-        :param bold_italics_code: Using ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``...
+        :param bold_italics_code: deprecated, ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``.
         :type bold_italics_code: str
         :param align: Using this parameter you can align text. For example ``'right'``, ``'left'`` or ``'center'``.
         :type align: Union[str, Align]
@@ -565,6 +602,8 @@ class MdUtils:
         """
         n_text = link if text is None else text
 
+        if bold_italics_code:
+            _deprecated("bold_italics_code", _STYLES)
         if bold_italics_code or align:
             n_text = TextUtils.text_format(text=n_text, bold_italics_code=bold_italics_code, align=align)
 
@@ -587,7 +626,7 @@ class MdUtils:
         :type text: str
         :param reference_tag: Tag that will be placed at the end of the markdown file jointly with the link.
         :type reference_tag: str
-        :param bold_italics_code: Using ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``...
+        :param bold_italics_code: deprecated, ``'b'``: **bold**, ``'i'``: *italics* and ``'c'``: ``inline_code``.
         :type bold_italics_code: str
         :param align: Using this parameter you can align text. For example ``'right'``, ``'left'`` or ``'center'``.
         :type align: Union[str, Align]
@@ -600,6 +639,7 @@ class MdUtils:
         :Example:
 
         >>> from mdutils import MdUtils
+        >>> from mdutils.elements import Bold
         >>> md = MdUtils("Reference link")
         >>> link = md.new_reference_link(link='https://github.com', text='github', reference_tag='git')
         >>> print(repr(link))
@@ -607,8 +647,8 @@ class MdUtils:
         >>> link = md.new_reference_link(link='https://github.com/didix21/mdutils', text='mdutils')
         >>> print(repr(link))
         '[mdutils]'
-        >>> link = md.new_line(md.new_reference_link(link='https://github.com/didix21/mdutils', text='mdutils',
-        ...                                          reference_tag='md', bold_italics_code='b'))
+        >>> link = md.new_line(md.new_reference_link(link='https://github.com/didix21/mdutils',
+        ...                                          text=str(Bold('mdutils')), reference_tag='md'))
         >>> print(repr(link))
         '\\n[**mdutils**][md]'
 
@@ -620,6 +660,8 @@ class MdUtils:
             if align != "":
                 raise TypeError("For using align, reference_tag must be defined")
 
+        if bold_italics_code:
+            _deprecated("bold_italics_code", _STYLES)
         n_text = text
         if bold_italics_code or align:
             n_text = self.textUtils.text_format(text=n_text, bold_italics_code=bold_italics_code, align=align)
