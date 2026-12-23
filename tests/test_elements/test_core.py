@@ -197,3 +197,14 @@ def test_a_decorator_component():
     with Document() as doc:
         assert failures(3) == 3
     assert str(doc) == "# Failures\n\n3 failed"
+
+
+def test_a_container_without_init_rejects_arguments():
+    class Box(Container):
+        pass
+
+    with Document() as doc:
+        with pytest.raises(TypeError):
+            Box("lost text")
+        Box()
+    assert len(doc.children) == 1

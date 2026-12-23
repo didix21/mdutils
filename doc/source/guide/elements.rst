@@ -259,10 +259,8 @@ GitHub shows alerts with a color and an icon, and hides the content of ``Details
 .. code-block:: python
 
     with Document() as doc:
-        with Quote():
-            Paragraph("Simple is better than complex.")
-        with Alert("warning"):
-            Paragraph("3 tests failed.")
+        Quote("Simple is better than complex.")
+        Alert("warning", "3 tests failed.")
         with Details("Log"):
             CodeBlock("AssertionError")
 
@@ -283,6 +281,32 @@ GitHub shows alerts with a color and an icon, and hides the content of ``Details
     ```
 
     </details>
+
+For more than a sentence, use ``Quote`` and ``Alert`` in a ``with``. The blank lines between blocks are part of
+Markdown, and readers don't see them. To break a line inside a paragraph, end it with a backslash:
+
+.. code-block:: python
+
+    with Document() as doc:
+        with Alert("warning", "3 tests failed:"):
+            BulletList(["unit", "integration"])
+            Paragraph(r"""
+                They also failed yesterday.\
+                See the log.
+            """)
+
+    print(doc)
+
+.. code-block:: markdown
+
+    > [!WARNING]
+    > 3 tests failed:
+    >
+    > - unit
+    > - integration
+    >
+    > They also failed yesterday.\
+    > See the log.
 
 For a renderer that doesn't have alerts, use ``Document(flavor="commonmark")``: they become quotes.
 

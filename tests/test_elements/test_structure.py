@@ -24,6 +24,7 @@ from mdutils.elements import (
     Section,
     TableOfContents,
     Text,
+    detached,
 )
 
 
@@ -252,3 +253,29 @@ def test_empty_deferred_blocks_leave_no_gap_inside_quotes(position):
     doc.add(quote)
     doc.add(Paragraph("after"))
     assert str(doc) == "before\n\n> a\n>\n> b\n\nafter"
+
+
+@pytest.mark.parametrize("text", ["a **b**", Bold("a"), "\n    a\n    b\n"])
+@pytest.mark.parametrize("build", [Quote, lambda *text: Alert("tip", *text)])
+def test_text_is_the_first_paragraph(build, text):
+    with Document() as short:
+        with build(text):
+            Paragraph("last")
+    with Document() as long:
+        with build():
+            Paragraph(text)
+            Paragraph("last")
+    assert str(short) == str(long)
+
+
+@pytest.mark.parametrize("build", [Quote, lambda text: Alert("tip", text)])
+def test_wrong_or_empty_text(build):
+    with Document() as doc:
+        build("")
+        with pytest.raises(TypeError, match="not int"):
+            build(1)
+        with detached():
+            inner = Paragraph("x")
+        with pytest.raises(TypeError, match="not Paragraph"):
+            build(inner)
+    assert str(doc) == ""
