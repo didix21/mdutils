@@ -1,0 +1,3 @@
+# To build the documentation, here and on Read the Docs.
+sphinx
+sphinx_rtd_theme

@@ -13,6 +13,8 @@ Welcome to mdutils's documentation!
    overview
    features
    installation
+   guide/index
+   ./examples/Example_Elements.rst
    ./examples/Example_Markdown.rst
    ./examples/Example_Python.rst
    modules

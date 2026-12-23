@@ -30,7 +30,7 @@ Writing and Reading Files
 
 Markdown
 --------
-- Implemented method to give format to the text: bold, italics, change color...
+- Implemented method to give format to the text: bold, italics, code...
 - Align text.
 - Add headers of levels 1 til 6 (atx style) or 1 and 2 (setext style).
 - Create tables.
@@ -43,6 +43,54 @@ Markdown
 .. note::
 
     Some available features will depen on which CSS you are using. For example, GitHub do not allows to give color to text.
+
+Build documents with elements
+=============================
+``mdutils.elements``, new in 2.0, builds a document from elements nested with ``with`` blocks. Heading levels, blank
+lines, the table of contents and escaping need no manual work:
+
+.. code:: python
+
+    from mdutils.elements import Alert, Bold, Document, Paragraph, Section, Table, TableOfContents
+
+    with Document(title="Nightly report") as doc:
+        TableOfContents()
+        with Section("Summary"):
+            Paragraph(f"Overall result: {Bold('1 failed')}.")
+            Table(["Suite", "Failed"], [["unit", 1], ["integration", 0]], align=["left", "right"])
+        with Section("Failures"):
+            with Section("unit"):
+                with Alert("warning"):
+                    Paragraph("`test_login` failed twice this week.")
+
+    print(doc)
+
+It prints:
+
+.. code:: markdown
+
+    # Nightly report
+
+    - [Summary](#summary)
+    - [Failures](#failures)
+      - [unit](#unit)
+
+    ## Summary
+
+    Overall result: **1 failed**.
+
+    | Suite | Failed |
+    | :--- | ---: |
+    | unit | 1 |
+    | integration | 0 |
+
+    ## Failures
+
+    ### unit
+
+    > [!WARNING]
+    > `test_login` failed twice this week.
+
 
 
 Installation

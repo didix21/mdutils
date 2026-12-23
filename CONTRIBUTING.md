@@ -52,6 +52,33 @@ ci: run PR labeler on ubuntu-latest with action v5
 docs(contributing): document branch naming and Conventional Commits
 ```
 
+## How to add an element
+
+Elements are the classes in `mdutils/elements/`. To add one:
+
+1. Write one subclass of `Block`, or of `Container` if it holds other blocks, in the file where it fits, such as `lists.py` for lists. Don't change `Document`, `core.py` or the render context.
+2. Add it to `__all__` in `mdutils/elements/__init__.py`.
+3. Add tests in `tests/test_elements/test_<file>.py`. Use the `to_html` fixture to check that the output renders as intended.
+4. Write a Google-style docstring with a short `>>>` example. The tests run it.
+5. Put Markdown rules that several elements need, such as anchors and escaping, in `mdutils/_shared/`, not in the element.
+6. If the element needs data from the rest of the document, use a `StateKey` with `ctx.state()`, and `ctx.defer()` for output that needs the whole document. Never add a method to the render context.
+7. Add an example to `doc/source/guide/elements.rst`.
+
+The [advanced examples](./doc/source/guide/advanced.rst) have an element of each kind.
+
+## Documentation
+
+The guide is in `doc/source/guide/`. The tests run every Python block in it and in the README. If a Markdown block follows one, it must be exactly what the Python block prints.
+
+The scripts in `doc/source/examples/` have their output next to them, and the tests check that it's up to date. To update it, run them from that directory. `README.md` ends with the output of `Example_Python.py`: update it by running `doc/copy-md-example-to-readme.py` from `doc/`.
+
+To build the documentation:
+
+```
+pip install -r doc/requirements.txt
+python -m sphinx -W -b html doc/source build/html
+```
+
 ## Pull Request Process
 
 1. Squash all your commits before opening the PR.
