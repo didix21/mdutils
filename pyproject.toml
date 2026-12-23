@@ -67,6 +67,7 @@ select = ["E", "W", "F", "I", "B", "C4", "UP", "SIM"]
 "__init__.py" = ["F401"]
 # Nested "with" blocks follow the outline of the document.
 "tests/test_elements/*" = ["SIM117"]
+"tests/test_mdutils_add.py" = ["SIM117"]
 
 [tool.mypy]
 python_version = "3.11"

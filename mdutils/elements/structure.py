@@ -53,7 +53,7 @@ class Heading:
 HEADINGS: StateKey[list[Heading]] = StateKey("headings", list)
 """The headings rendered so far, in order. Read them in a :meth:`RenderContext.defer` function to have all of them."""
 
-_USED_ANCHORS: StateKey[dict[str, int]] = StateKey("used anchors", dict)
+USED_ANCHORS: StateKey[dict[str, int]] = StateKey("used anchors", dict)
 
 
 @dataclass(eq=False)
@@ -108,7 +108,7 @@ def heading(element: Block, title: InlineContent, ctx: RenderContext, *, toc: bo
         )
         text = " ".join(lines)
     text = re.sub(r"(?:^|(?<=[ \t]))#+$", r"\\\g<0>", text)
-    anchor = slugify(visible_text(re.sub("\x00[^\x00]*\x00", "", text)), ctx.state(_USED_ANCHORS))
+    anchor = slugify(visible_text(re.sub("\x00[^\x00]*\x00", "", text)), ctx.state(USED_ANCHORS))
     ctx.state(HEADINGS).append(Heading(element, ctx.level, text, anchor, toc))
     return f"{'#' * ctx.level} {text}".rstrip()
 

@@ -22,6 +22,9 @@ The available features are:
 import warnings
 from textwrap import fill
 
+from mdutils._shared.anchors import slugify
+from mdutils.elements._bridge import render_element
+from mdutils.elements.core import Block
 from mdutils.fileutils.fileutils import MarkDownFile
 from mdutils.tools.Header import Header, HeaderStyle
 from mdutils.tools.Image import Image
@@ -69,6 +72,9 @@ class MdUtils:
         self._headers: list[tuple[int, str, bool]] = []
         # For each marker made by ``create_marker``, how many headers had been added before it.
         self._headers_before_marker: dict[str, int] = {}
+        # The anchors that ``add`` has to avoid, and how many of ``_headers`` are already in them.
+        self._anchors: dict[str, int] = {}
+        self._anchored_headers = 0
         self.reference = Reference()
         self.image = Image(reference=self.reference)
 
@@ -110,6 +116,67 @@ class MdUtils:
                 UserWarning,
                 stacklevel=3,
             )
+
+    def add(self, element: Block, level: int | None = None) -> str:
+        """Add an element of :mod:`mdutils.elements`, to use the new elements in a document made with this class.
+
+        The element goes at the end of the text, with a blank line before it. The table of contents includes its
+        sections.
+
+        :param element: any block, such as a ``Table``, or a ``Section`` with everything in it. Create it outside the
+            ``with`` of a ``Document``.
+        :type element: Block
+        :param level: heading level of the section, from 1 to 6. The sections inside it are one level deeper. By
+            default it is 2 when the document has a title and 1 when it doesn't, as in ``Document``.
+        :type level: int
+        :return: the element in markdown format.
+        :rtype: str
+
+        .. note::
+            A ``TableOfContents`` added this way only has the sections of the element it is in. For the whole document,
+            use :meth:`new_table_of_contents`.
+
+        :Example:
+
+        >>> from mdutils import MdUtils
+        >>> from mdutils.elements import Alert, Paragraph, Section, Table
+        >>> md = MdUtils("report", title="Report")
+        >>> header = md.new_header(2, "Summary")
+        >>> table = md.add(Table(["Suite", "Status"], [["unit", "pass"]]))
+        >>> with Section("Failures") as failures:
+        ...     with Alert("tip"):
+        ...         text = Paragraph("None.")
+        >>> print(md.add(failures))
+        ## Failures
+        <BLANKLINE>
+        > [!TIP]
+        > None.
+        """
+        if level is None:
+            level = 2 if self._title_text else 1
+        elif level not in range(1, 7):
+            raise ValueError(f"The level must be between 1 and 6, not {level}")
+        try:
+            text, headers = render_element(element, level, self.__used_anchors())
+        except Exception:
+            # The element could have added some of its anchors before the error.
+            self._anchors, self._anchored_headers = {}, 0
+            raise
+        self._headers.extend(headers)
+        self._anchored_headers = len(self._headers)
+        if text:
+            # The last line break keeps the next ``new_line`` or ``new_list`` out of the element.
+            self.___update_file_data(f"\n\n{text}\n")
+        return text
+
+    def __used_anchors(self) -> dict[str, int]:
+        """Return the anchors of the title and of every header so far. Only the new headers are read each time."""
+        if not self._anchors and self._title_text:
+            slugify(self._title_text, self._anchors)
+        for _, title, _ in self._headers[self._anchored_headers :]:
+            slugify(title, self._anchors)
+        self._anchored_headers = len(self._headers)
+        return self._anchors
 
     def read_md_file(self, file_name: str) -> str:
         """Reads a Markdown file and save it to global class `file_data_text`.
