@@ -70,7 +70,7 @@ The [advanced examples](./doc/source/guide/advanced.rst) have an element of each
 
 The guide is in `doc/source/guide/`. The tests run every Python block in it and in the README. If a Markdown block follows one, it must be exactly what the Python block prints.
 
-The scripts in `doc/source/examples/` have their output next to them, and the tests check that it's up to date. To update it, run them from that directory. `README.md` ends with the output of `Example_Python.py`: update it by running `doc/copy-md-example-to-readme.py` from `doc/`.
+The scripts in `doc/source/examples/` have their output next to them, and the tests check that it's up to date. To update it, run them from that directory. `README.md` ends with the output of `Example_Elements.py`: update it by running `doc/copy-md-example-to-readme.py`.
 
 To build the documentation:
 

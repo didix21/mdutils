@@ -16,6 +16,9 @@ creating Markdown files.
 - Download Page: https://pypi.python.org/pypi/mdutils
 - Documentation: http://mdutils.readthedocs.io/en/latest/
 
+Use ``Document`` from ``mdutils.elements``, new in 2.0, for new projects. If you already use ``MdUtils``, it keeps working
+in 2.x, and you can move step by step.
+
 MIT License, (C) 2018 Didac Coll <didaccoll_93@hotmail.com>
 
 Features
@@ -26,7 +29,6 @@ Writing and Reading Files
 -------------------------
 - Write and Read Markdown files.
 - Append data to the end of a Markdown file.
-- Use markers to place text.
 
 Markdown
 --------

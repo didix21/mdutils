@@ -24,7 +24,7 @@ def rst_blocks(path):
 
 def readme_blocks():
     # What follows this heading is the output of an example script, which has its own test.
-    text = (ROOT / "README.md").read_text(encoding="utf-8").partition("\nMarkdown File Example\n=====")[0]
+    text = (ROOT / "README.md").read_text(encoding="utf-8").partition("\n# mdutils.elements Example\n")[0]
     return [(match[2], match[3].strip("\n")) for match in _MD_BLOCK.finditer(text)]
 
 

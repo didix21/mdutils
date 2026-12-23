@@ -21,6 +21,7 @@ def test_the_saved_output_of_an_example_is_up_to_date(script, output, tmp_path, 
 
 
 def test_the_readme_ends_with_the_output_of_the_example():
-    # To update it, run doc/copy-md-example-to-readme.py from doc/.
+    # To update it, run doc/copy-md-example-to-readme.py.
     readme = (EXAMPLES.parents[2] / "README.md").read_text(encoding="utf-8")
-    assert readme.endswith((EXAMPLES / "Example_Markdown.md").read_text(encoding="utf-8"))
+    example = (EXAMPLES / "Example_Elements.md").read_text(encoding="utf-8")
+    assert readme.endswith(example.replace("../images/", "./doc/source/images/"))

@@ -5,6 +5,9 @@ Guide to mdutils.elements
 the outline of the document, and heading levels, blank lines, escaping and the table of contents need no manual work.
 It is new in mdutils 2.0.
 
+Use ``Document`` for new projects. If you already use ``MdUtils``, it keeps working in 2.x, and you can move
+:doc:`step by step <migration>`.
+
 .. code-block:: python
 
     from mdutils.elements import Alert, Bold, Document, Paragraph, Section, Table, TableOfContents

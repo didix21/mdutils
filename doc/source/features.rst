@@ -8,7 +8,6 @@ Writing and Reading Files
 -------------------------
 - Write and Read Markdown files.
 - Append data to the end of a Markdown file.
-- Use markers to place text.
 
 Markdown
 --------
