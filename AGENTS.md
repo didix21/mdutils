@@ -70,8 +70,9 @@ Don't bypass a failing check. Fix it, or explain exactly why it is unrelated.
 
 ## Docs
 
-- `README.md` is partly generated: everything from the `Markdown File Example`
-  heading to the end is replaced by `doc/source/examples/Example_Markdown.md`
+- `README.md` is partly generated: everything from the
+  `mdutils.elements Example` heading to the end is replaced by
+  `doc/source/examples/Example_Elements.md`, with the paths of its images changed,
   when `doc/copy-md-example-to-readme.py` runs. Edit content above that heading
   directly; edit the example below it through `doc/source/examples/`.
 - When a user-facing change needs docs, update `doc/source/` and, if relevant,
