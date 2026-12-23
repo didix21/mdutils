@@ -20,11 +20,14 @@ Plain strings are Markdown and are used as they are. Wrap text you don't control
 '**test\\\\_\\\\*\\\\_slow**'
 """
 
+import html
+import re
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ClassVar
 
 from mdutils._shared.escaping import code_span, escape_inline, link_destination, link_title
+from mdutils._shared.visible_text import visible_text
 
 if TYPE_CHECKING:
     from mdutils.elements.context import RenderContext
@@ -232,11 +235,24 @@ class Image(InlineElement):
 
     >>> str(Image("Build status", "https://ci.example/badge.svg"))
     '![Build status](https://ci.example/badge.svg)'
+
+    ``width`` and ``height`` are in pixels, or a string such as ``"50%"``. Markdown has no size for images, so an image
+    with one is written as HTML:
+
+    >>> str(Image("Logo", "logo.png", width=200))
+    '<img src="logo.png" alt="Logo" width="200">'
+
+    To align an image, put its paragraph in :class:`~mdutils.elements.Aligned`.
+
+    Put a caption in its own paragraph. Markdown isn't rendered in the line after an image with a size, if the image is
+    alone in its line.
     """
 
     alt: InlineContent
     src: str
     title: str | None = None
+    width: int | str | None = field(default=None, kw_only=True)
+    height: int | str | None = field(default=None, kw_only=True)
 
     def __str__(self) -> str:
         return self._render(None)
@@ -245,10 +261,26 @@ class Image(InlineElement):
         return self._render(ctx)
 
     def _render(self, ctx: "RenderContext | None") -> str:
-        return f"![{render_inline(self.alt, ctx)}]({_destination(self.src, self.title)})"
+        alt = render_inline(self.alt, ctx)
+        if self.width is None and self.height is None:
+            return f"![{alt}]({_destination(self.src, self.title)})"
+        attributes = {
+            "src": self.src.replace("\r", "%0D").replace("\n", "%0A"),
+            "alt": visible_text(alt),
+            "title": self.title,
+            "width": self.width,
+            "height": self.height,
+        }
+        return f"<img {' '.join(_attribute(*item) for item in attributes.items() if item[1] is not None)}>"
 
 
 def _destination(url: str, title: str | None) -> str:
     if title is None:
         return link_destination(url)
     return f"{link_destination(url)} {link_title(title)}"
+
+
+def _attribute(name: str, value: object) -> str:
+    """Return an HTML attribute. Line breaks become spaces, because a blank line would end the HTML."""
+    text = re.sub(r"[\r\n]+\s*", " ", str(value))
+    return f'{name}="{html.escape(text)}"'

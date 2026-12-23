@@ -22,7 +22,7 @@ from mdutils.elements.core import Block, Container
 from mdutils.elements.inline import InlineContent, render_inline
 from mdutils.errors import NestingError
 
-__all__ = ["HEADINGS", "Alert", "AlertKind", "Details", "Heading", "Quote", "Section", "TableOfContents"]
+__all__ = ["HEADINGS", "Alert", "AlertKind", "Aligned", "Details", "Heading", "Quote", "Section", "TableOfContents"]
 
 _MAX_LEVEL = 6
 
@@ -241,3 +241,34 @@ class Details(Container):
         summary = html.escape(" ".join(self.summary.split()), quote=False)
         parts = [f"<details{' open' if self.open else ''}>\n<summary>{summary}</summary>", ctx.render(self.children)]
         return "\n\n".join([*filter(None, parts), "</details>"])
+
+
+class Aligned(Container):
+    """Content aligned to the ``"left"``, ``"center"`` or ``"right"``, such as an image.
+
+    Markdown has no alignment, so the content goes inside HTML. The members of :class:`mdutils.Align` work too.
+
+    >>> from mdutils.elements import Document, Image, Paragraph
+    >>> with Document() as doc:
+    ...     with Aligned("center"):
+    ...         logo = Paragraph(Image("Logo", "logo.png", width=200))
+    >>> print(doc)
+    <div align="center">
+    <BLANKLINE>
+    <img src="logo.png" alt="Logo" width="200">
+    <BLANKLINE>
+    </div>
+    """
+
+    def __init__(self, align: str) -> None:
+        # str.lower() also turns a member of Align into a plain string.
+        self.align = str.lower(align)
+        if self.align not in ("left", "center", "right"):
+            raise ValueError(f"The alignment must be 'left', 'center' or 'right', not {align!r}")
+
+    def __repr__(self) -> str:
+        return f"Aligned({self.align!r})"
+
+    def render(self, ctx: RenderContext) -> str:
+        content = ctx.render(self.children)
+        return f'<div align="{self.align}">\n\n{content}\n\n</div>' if content else ""

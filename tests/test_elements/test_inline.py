@@ -130,6 +130,34 @@ def test_link_and_image_urls_with_spaces(to_html):
     assert to_html(str(Image("alt", "my image.png"))) == '<p><img src="my%20image.png" alt="alt" /></p>'
 
 
+@pytest.mark.parametrize(
+    ("size", "expected"),
+    [
+        ({"width": 300}, '<img src="a.png" alt="alt" width="300">'),
+        ({"height": 200}, '<img src="a.png" alt="alt" height="200">'),
+        ({"width": "50%", "height": 200}, '<img src="a.png" alt="alt" width="50%" height="200">'),
+    ],
+)
+def test_image_size(size, expected, to_html):
+    assert str(Image("alt", "a.png", **size)) == expected
+    assert expected in to_html(f"Logo: {Image('alt', 'a.png', **size)}")
+
+
+def test_image_with_a_size_is_escaped(to_html):
+    image = Image(Text('"a" <b> & *c*\n\nd'), 'my "a"&<b>.png', title='Say "hi"\n\n& go', width='1"')
+    expected = (
+        '<img src="my &quot;a&quot;&amp;&lt;b&gt;.png" alt="&quot;a&quot; &lt;b&gt; &amp; *c* d" '
+        'title="Say &quot;hi&quot; &amp; go" width="1&quot;">'
+    )
+    assert str(image) == expected
+    assert to_html(f"a {image}") == f"<p>a {expected}</p>"
+
+
+def test_alternative_text_of_an_image_with_a_size_is_plain_text():
+    assert str(Image(Bold("a"), "a.png")) == "![**a**](a.png)"
+    assert str(Image(Bold("a"), "a.png", width=1)) == '<img src="a.png" alt="a" width="1">'
+
+
 def test_format_spec_applies_to_the_markdown():
     assert f"[{Bold('x'):>7}]" == "[  **x**]"
 
