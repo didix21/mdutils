@@ -50,6 +50,10 @@ def test_private_shared_package_is_not_exported():
     )
 
 
+def test_elements_exports_the_same_align():
+    assert importlib.import_module("mdutils.elements").Align is mdutils.Align
+
+
 def test_header_from_package_root():
     assert str(Header(1, "x", HeaderStyle.ATX)) == "\n# x\n"
 

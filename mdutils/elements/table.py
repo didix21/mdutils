@@ -11,6 +11,7 @@
 from collections.abc import Iterable
 
 from mdutils._shared.escaping import table_cell
+from mdutils.elements._alignment import Alignment, read_alignment
 from mdutils.elements._values import check_value, render_value
 from mdutils.elements.context import RenderContext
 from mdutils.elements.core import Block
@@ -30,7 +31,7 @@ class Table(Block):
         header: The titles of the columns.
         rows: The rows, each with its cells.
         align: ``"left"``, ``"center"`` or ``"right"`` for all the columns, or a list with one for each column, where
-            None is the default of the renderer. The members of :class:`mdutils.Align` work too.
+            None is the default of the renderer. The members of :class:`Align` work too.
 
     Raises:
         ValueError: If the header is empty, a row has more cells than the header, or an alignment isn't valid.
@@ -51,7 +52,7 @@ class Table(Block):
         header: Iterable[object],
         rows: Iterable[Iterable[object]] = (),
         *,
-        align: str | Iterable[str | None] | None = None,
+        align: Alignment | Iterable[Alignment | None] | None = None,
     ) -> None:
         self.header = _read_row(header)
         if not self.header:
@@ -88,14 +89,10 @@ def _read_row(row: Iterable[object]) -> list[object]:
     return cells
 
 
-def _delimiter(align: str | None) -> str:
+def _delimiter(align: Alignment | None) -> str:
     if align is None:
         return "---"
-    # str.lower() also turns a member of Align into a plain string.
-    delimiter = _DELIMITERS.get(str.lower(align))
-    if delimiter is None:
-        raise ValueError(f"The alignment must be 'left', 'center', 'right' or None, not {align!r}")
-    return delimiter
+    return _DELIMITERS[read_alignment(align, valid="'left', 'center', 'right' or None")]
 
 
 def _line(cells: list[str]) -> str:
