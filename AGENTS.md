@@ -22,6 +22,8 @@ that, skip them.
   `tests/test_fileutils/`, ...).
 - `doc/source/`: Sphinx docs published on Read the Docs, and the examples in
   `doc/source/examples/`.
+- `skills/mdutils/`: the agent skill for people who use mdutils in their projects,
+  installed with `npx skills add didix21/mdutils`. Not for work on this repository.
 - `scripts/update-release.py`: version bump used by the release workflow.
 
 ## Principles
@@ -77,6 +79,8 @@ Don't bypass a failing check. Fix it, or explain exactly why it is unrelated.
   directly; edit the example below it through `doc/source/examples/`.
 - When a user-facing change needs docs, update `doc/source/` and, if relevant,
   the examples, in the same PR.
+- When the public API changes, update `skills/mdutils/` too. Keep it short: it links
+  to the guide for the details.
 - Write docstrings for public classes and methods, with an example when it
   helps.
 
