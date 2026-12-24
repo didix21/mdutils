@@ -20,6 +20,7 @@ from mdutils.elements.core import Block, Container, detached
 from mdutils.elements.document import Document
 from mdutils.elements.inline import Bold, Code, Image, InlineElement, Italic, Link, Strike, Text, render_inline
 from mdutils.elements.lists import BulletList, Item, NumberedList, TaskList
+from mdutils.elements.markdown import Markdown
 from mdutils.elements.structure import (
     HEADINGS,
     Alert,
@@ -54,6 +55,7 @@ __all__ = [
     "Italic",
     "Item",
     "Link",
+    "Markdown",
     "NumberedList",
     "Paragraph",
     "Quote",

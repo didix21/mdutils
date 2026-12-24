@@ -123,7 +123,7 @@ What replaces each method
    * - ``Html.image(path, size, align)``
      - ``Paragraph(Image(alt, src, width=..., height=...))``, in ``with Aligned(align):`` to align it
    * - ``read_md_file(file_name)``
-     - ``Paragraph(Path(file_name).read_text(encoding="utf-8"))``
+     - ``Markdown(Path(file_name).read_text(encoding="utf-8"))``. The table of contents includes its headings
 
 What changes in the output
 --------------------------

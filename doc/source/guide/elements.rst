@@ -7,7 +7,7 @@ The examples on this page use these imports:
 
     from mdutils.elements import (
         Alert, Aligned, Bold, BulletList, Code, CodeBlock, Details, Divider, Document, Image, Italic, Item, Link,
-        NumberedList, Paragraph, Quote, Section, Strike, Table, TableOfContents, TaskList, Text,
+        Markdown, NumberedList, Paragraph, Quote, Section, Strike, Table, TableOfContents, TaskList, Text,
     )
 
 Document and sections
@@ -339,6 +339,47 @@ It goes where you create it, and it includes the sections that come later. ``toc
     ## Appendix
 
     ***
+
+Existing Markdown
+-----------------
+
+``Markdown`` adds text that you already have, such as a template. Unlike in a ``Paragraph``, its headings are part of the
+document: the table of contents includes them, and they take their level from where the element is.
+
+.. code-block:: python
+
+    template = "# Setup\n\nRun the installer.\n\n## Linux\n\nUse `apt`."
+
+    with Document(title="Manual") as doc:
+        TableOfContents()
+        Markdown(template)
+        with Section("Results"):
+            Paragraph("All good.")
+
+    print(doc)
+
+.. code-block:: markdown
+
+    # Manual
+
+    - [Setup](#setup)
+      - [Linux](#linux)
+    - [Results](#results)
+
+    ## Setup
+
+    Run the installer.
+
+    ### Linux
+
+    Use `apt`.
+
+    ## Results
+
+    All good.
+
+For a file, use ``Markdown(Path("template.md").read_text(encoding="utf-8"))``. Relative links and images aren't changed.
+In a document made with ``MdUtils``, use ``md.add(Markdown(text))``.
 
 What Markdown can't do
 ----------------------

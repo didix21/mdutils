@@ -96,6 +96,7 @@ Blocks, which attach to the `with` they are in:
 | `Details(summary)` | Collapsed content, in a `with` |
 | `Aligned("center")` | Aligns what is in its `with` |
 | `Divider()` | |
+| `Markdown(text)` | Existing Markdown, such as `path.read_text(encoding="utf-8")`. The table of contents includes its headings |
 
 Inline elements, which go inside a paragraph, a cell, an item or an f-string: `Bold`, `Italic`, `Strike`, `Code`,
 `Link(text, url)`, `Image(alt, src, width=None, height=None)` and `Text`.

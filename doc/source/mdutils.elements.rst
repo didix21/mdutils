@@ -31,6 +31,13 @@ Text
    :members:
    :show-inheritance:
 
+Existing Markdown
+-----------------
+
+.. automodule:: mdutils.elements.markdown
+   :members:
+   :show-inheritance:
+
 Lists
 -----
 

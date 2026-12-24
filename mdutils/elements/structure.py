@@ -26,7 +26,7 @@ from mdutils.errors import NestingError
 
 __all__ = ["HEADINGS", "Alert", "AlertKind", "Aligned", "Details", "Heading", "Quote", "Section", "TableOfContents"]
 
-_MAX_LEVEL = 6
+MAX_LEVEL = 6
 
 AlertKind = Literal["note", "tip", "important", "warning", "caution"]
 """The kinds of alert that GitHub has."""
@@ -37,7 +37,7 @@ class Heading:
     """A heading of the document, in ``ctx.state(HEADINGS)``.
 
     Attributes:
-        element: The section or document that the heading belongs to.
+        element: The section, document or existing Markdown that the heading belongs to.
         level: The heading level, from 1 to 6.
         title: The title, as Markdown.
         anchor: The name to link to it, without ``#``, as GitHub generates it. It leaves out deferred text.
@@ -83,8 +83,8 @@ class Section(Container):
 
     def render(self, ctx: RenderContext) -> str:
         inner = ctx.nested()
-        if inner.level > _MAX_LEVEL:
-            raise NestingError(f"Sections can't be nested this deep: Markdown has only {_MAX_LEVEL} heading levels.")
+        if inner.level > MAX_LEVEL:
+            raise NestingError(f"Sections can't be nested this deep: Markdown has only {MAX_LEVEL} heading levels.")
         headings = ctx.state(HEADINGS)
         first = len(headings)
         # The heading goes first, so that repeated titles get their anchors in document order.
@@ -135,7 +135,7 @@ class TableOfContents(Block):
     ### Totals
     """
 
-    def __init__(self, depth: int = _MAX_LEVEL) -> None:
+    def __init__(self, depth: int = MAX_LEVEL) -> None:
         if depth < 1:
             raise ValueError("The depth of a table of contents must be 1 or more")
         self.depth = depth

@@ -57,6 +57,7 @@ To go step by step, `md.add(element)` puts an element of `mdutils.elements` in a
 | `new_inline_link(link, text)` | `Link(text, url)`: the text goes first |
 | `new_inline_image(text, path)` | `Image(alt, src)`, in a `Paragraph` |
 | `Html.image(path, size, align)` | `Image(alt, src, width=...)`, in a `Paragraph` |
+| `read_md_file(file_name)` | `Markdown(Path(file_name).read_text(encoding="utf-8"))` |
 | Markers | Create a `Container()` where the text goes, and fill it later in a `with` |
 
 There are more cases, with the output of each, in the
