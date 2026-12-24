@@ -62,13 +62,13 @@ Elements are the classes in `mdutils/elements/`. To add one:
 4. Write a Google-style docstring with a short `>>>` example. The tests run it.
 5. Put Markdown rules that several elements need, such as anchors and escaping, in `mdutils/_shared/`, not in the element.
 6. If the element needs data from the rest of the document, use a `StateKey` with `ctx.state()`, and `ctx.defer()` for output that needs the whole document. Never add a method to the render context.
-7. Add an example to `doc/source/guide/elements.rst`.
+7. Add an example to `doc/source/guide/elements.rst`, and a row to the elements in `skills/mdutils/SKILL.md`.
 
 The [advanced examples](./doc/source/guide/advanced.rst) have an element of each kind.
 
 ## Documentation
 
-The guide is in `doc/source/guide/`. The tests run every Python block in it and in the README. If a Markdown block follows one, it must be exactly what the Python block prints.
+The guide is in `doc/source/guide/`. The tests run every Python block in it, in the README and in the agent skill (`skills/mdutils/`). If a Markdown block follows one, it must be exactly what the Python block prints.
 
 The scripts in `doc/source/examples/` have their output next to them, and the tests check that it's up to date. To update it, run them from that directory. `README.md` ends with the output of `Example_Elements.py`: update it by running `doc/copy-md-example-to-readme.py`.
 

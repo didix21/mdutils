@@ -17,6 +17,7 @@ Table of Contents
     - [Markdown](#markdown)
 - [Build documents with elements](#build-documents-with-elements)
 - [Installation](#installation)
+- [Agent Skill](#agent-skill)
 - [Agent Instructions](#agent-instructions)
 - [mdutils.elements Example](#mdutilselements-example)
 
@@ -132,6 +133,15 @@ Use poetry to install mdutils:
 ```bash
 $ poetry add mdutils
 ```
+
+Agent Skill
+===========
+Do you write code with an AI agent, such as Claude Code, Codex or Cursor? Install the mdutils skill in your project, so that the
+agent knows how to use the library:
+```bash
+$ npx skills add didix21/mdutils
+```
+It covers `MdUtils` in 1.x and `mdutils.elements` in 2.x, and tells the agent to check which version you have.
 
 Agent Instructions
 ==================
