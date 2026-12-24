@@ -233,6 +233,11 @@ Paragraphs and formatting
 
     See *the log* of `a65cb8b`
 
+.. note::
+
+   On Python 3.14 and later, a triple-quoted template string (``t"..."``) can be used when a value spans several
+   lines. Its literal parts are dedented before the values are inserted, so the indentation of the value is left alone.
+
 Tables
 ~~~~~~
 

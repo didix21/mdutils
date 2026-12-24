@@ -99,6 +99,12 @@ Paragraphs and inline elements
 
     A blank line starts another paragraph.
 
+.. note::
+
+   On Python 3.14 and later, a triple-quoted template string (``t"..."``) can be passed to ``Paragraph`` or
+   ``CodeBlock``. mdutils removes the indentation from its literal parts before it inserts the values, so a multi-line
+   value does not prevent the cleanup.
+
 Text you don't control
 ----------------------
 
