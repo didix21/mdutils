@@ -238,12 +238,15 @@ class MdUtils:
         '\\nHeader Title\\n------------\\n'
 
         """
+        # Build (and so validate) the header before recording it: a failed call
+        # must not leave a phantom header behind to consume a TOC anchor.
+        header = str(Header(level, title, HeaderStyle[style.upper()], header_id))
         if isinstance(add_table_of_contents, str):
             _deprecated(f"add_table_of_contents={add_table_of_contents!r}", "Use True or False.")
             add_table_of_contents = add_table_of_contents == "y"
         self._headers.append((level, title, add_table_of_contents))
-        self.___update_file_data(str(Header(level, title, HeaderStyle[style.upper()], header_id)))
-        return str(Header(level, title, HeaderStyle[style.upper()], header_id))
+        self.___update_file_data(header)
+        return header
 
     def new_table_of_contents(self, table_title: str = "Table of contents", depth: int = 1, marker: str = "") -> str:
         """Table of contents can be created if Headers of 'atx' style have been defined.
