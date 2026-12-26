@@ -66,6 +66,13 @@ Elements are the classes in `mdutils/elements/`. To add one:
 
 The [advanced examples](./doc/source/guide/advanced.rst) have an element of each kind.
 
+Where it goes depends on which platforms support it:
+
+- If several platforms have the idea, it goes in `mdutils.elements`, and `flavor` decides how it's written.
+- If only one platform has it, and the others have no reasonable alternative, it goes in a module for that platform.
+
+If it needs more than CommonMark, add it to the table in the "Outside GitHub" section of `doc/source/guide/elements.rst`.
+
 ## Documentation
 
 The guide is in `doc/source/guide/`. The tests run every Python block in it, in the README and in the agent skill (`skills/mdutils/`). If a Markdown block follows one, it must be exactly what the Python block prints.
