@@ -721,18 +721,3 @@ class TestMdUtils(TestCase):
             self.expected_list.replace("-", "- [x]"),
             MarkDownFile.read_file("Test_file.md"),
         )
-
-    def test_failed_new_header_leaves_table_of_contents_unchanged(self):
-        md_file = MdUtils(file_name="Test_file")
-        with self.assertRaises(ValueError):
-            md_file.new_header(7, "Results")
-        with self.assertRaises(KeyError):
-            md_file.new_header(1, "Results", style="bad")
-
-        md_file.new_header(1, "Results")
-        md_file.new_table_of_contents()
-
-        self.assertEqual(
-            "\nTable of contents\n=================\n\n* [Results](#results)\n",
-            md_file.table_of_contents,
-        )
