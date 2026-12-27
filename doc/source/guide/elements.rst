@@ -308,7 +308,8 @@ Markdown, and readers don't see them. To break a line inside a paragraph, end it
     > They also failed yesterday.\
     > See the log.
 
-For a renderer that doesn't have alerts, use ``Document(flavor="commonmark")``: they become quotes.
+For a renderer that doesn't have alerts, use ``Document(flavor="commonmark")``: they become quotes. See
+`Outside GitHub`_ for the other elements.
 
 Table of contents
 -----------------
@@ -339,6 +340,35 @@ It goes where you create it, and it includes the sections that come later. ``toc
     ## Appendix
 
     ***
+
+Outside GitHub
+--------------
+
+Most elements are plain CommonMark. These need something else from the renderer:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Element
+     - Uses
+     - Outside GitHub
+   * - ``Alert``
+     - GitHub syntax
+     - With ``flavor="commonmark"``, it's a quote that starts with the kind in bold.
+   * - ``Table``, ``Strike``, ``TaskList``
+     - GitHub Flavored Markdown extensions
+     - Widely supported, but not part of CommonMark. A line break in a cell is HTML (``<br>``).
+   * - ``TableOfContents``
+     - Links to the anchors that GitHub generates
+     - Some links can fail if the renderer builds anchors in another way.
+   * - ``Details``, ``Aligned``, ``Image`` with a size
+     - HTML
+     - Work where HTML is allowed.
+   * - The rest
+     - CommonMark
+     - Work everywhere.
+
+``flavor`` only changes ``Alert``. The other elements are written in the same way with both values.
 
 What Markdown can't do
 ----------------------

@@ -27,7 +27,8 @@ class Document(Container):
     With a title, the title is the only level 1 heading and sections start at level 2. Without one, sections start at
     level 1.
 
-    ``flavor`` is the Markdown the document is for: ``"github"``, or ``"commonmark"`` for other renderers.
+    ``flavor`` says how alerts are written: ``"github"`` uses GitHub's syntax, and ``"commonmark"`` writes quotes, for
+    renderers without alerts. The other elements don't change.
 
     >>> from mdutils.elements import Paragraph
     >>> with Document(title="Report") as doc:

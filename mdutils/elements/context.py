@@ -24,7 +24,11 @@ __all__ = ["FLAVOR", "Flavor", "RenderContext", "StateKey"]
 T = TypeVar("T")
 
 Flavor = Literal["github", "commonmark"]
-"""Markdown flavor of a document: GitHub Flavored Markdown, or only what every CommonMark renderer supports."""
+"""Markdown flavor of a document. It only changes :class:`~mdutils.elements.Alert`.
+
+``"github"`` uses GitHub's syntax for alerts, and ``"commonmark"`` writes a quote that starts with the kind in bold. The
+other elements are the same in both: tables, strikethrough and tasks still use GitHub Flavored Markdown.
+"""
 
 # The Markdown that starts a line inside quotes and list items.
 _LINE_PREFIX = re.compile(r"(?:[ \t>]|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t]))*")
