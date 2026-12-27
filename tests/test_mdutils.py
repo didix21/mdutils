@@ -177,6 +177,22 @@ class TestMdUtils(TestCase):
             md_file.table_of_contents,
         )
 
+    def test_failed_new_header_leaves_table_of_contents_unchanged(self):
+        md_file = MdUtils(file_name="Test_file")
+
+        with self.assertRaises(ValueError):
+            md_file.new_header(level=7, title="Results")
+        with self.assertRaises(KeyError):
+            md_file.new_header(level=1, title="Results", style="bad")
+
+        md_file.new_header(level=1, title="Results")
+        md_file.new_table_of_contents()
+
+        self.assertEqual(
+            "\nTable of contents\n=================\n\n* [Results](#results)\n",
+            md_file.table_of_contents,
+        )
+
     def test_create_md_file(self):
         md_file = MdUtils("Test_file")
         md_file.create_md_file()
