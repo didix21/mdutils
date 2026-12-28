@@ -96,6 +96,7 @@ def test_repeated_titles_get_the_anchors_of_github():
         (Bold("a b"), "[**a b**](#a-b)"),
         (Code("a_b()"), "[`a_b()`](#a_b)"),
         (Link("log", "https://ci.example/1"), "[log](#log)"),
+        (Link("Docs", "https://example.com/a(b(c))"), "[Docs](#docs)"),
         (Text("test_*_x"), r"[test\_\*\_x](#test__x)"),
         ("_x_", "[_x_](#x)"),
         ("Café & más", "[Café & más](#café--más)"),
